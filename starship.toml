@@ -1,15 +1,22 @@
 # ~/.config/starship.toml
 "$schema" = 'https://starship.rs/config-schema.json'
 
-add_newline = true
+add_newline = false          # oddělení promptů řeší čára ze zshrc (_prompt_rule)
 command_timeout = 1000
 # Možnosti: catppuccin_latte | catppuccin_frappe | catppuccin_macchiato | catppuccin_mocha
 palette = "catppuccin_frappe"
 
+# Řádek 1: informace vlevo, chybový kód / délka běhu / úlohy / čas vpravo
+# Řádek 2: symbol promptu
 format = """
 $username$hostname$directory$git_branch$git_state$git_status\
+$fill\
+$status$cmd_duration$jobs$time\
 $line_break$character"""
-right_format = "$status$cmd_duration$jobs$time"
+
+# Mezery mezi informacemi vlevo a časem vpravo
+[fill]
+symbol = " "
 
 # Symbol promptu ukazuje i vi mód: ❯ insert, ❮ normal
 [character]
