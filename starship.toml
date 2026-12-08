@@ -7,7 +7,7 @@ command_timeout = 1000
 palette = "catppuccin_frappe"
 
 # Řádek 1: inverzní pás – cesta (modrá) ▓▒░ přechod do pásu surface0 s gitem,
-#          vpravo chybový kód / délka běhu / úlohy, ░▒▓ přechod do času (levandulová)
+#          vpravo chybový kód / délka běhu / úlohy, ░▒▓ přechod do času a baterie (levandulová)
 # Řádek 2: symbol promptu
 #
 # Pravidlo pro úpravy: každý text v řádku 1 musí mít v [](...) i bg:,
@@ -16,7 +16,7 @@ palette = "catppuccin_frappe"
 format = """
 $username$hostname$directory$git_branch$git_state$git_status\
 $fill\
-$status$cmd_duration$jobs$time\
+$status$cmd_duration$jobs$time$battery\
 $line_break\
 $character"""
 
@@ -95,6 +95,19 @@ format = "[$symbol$number ](fg:sky bg:surface0)"
 disabled = false
 time_format = "%H:%M:%S"
 format = "[░▒▓](fg:lavender bg:surface0)[ $time ](fg:crust bg:lavender)"
+
+# Baterie za časem ve stejném levandulovém bloku. Bez baterie (desktop) se nezobrazí.
+# Symboly jsou výchozí z Nerd Fontu. Pod 20 % červeně.
+[battery]
+format = "[$symbol$percentage ]($style)"
+
+[[battery.display]]
+threshold = 20
+style = "bold fg:red bg:lavender"
+
+[[battery.display]]
+threshold = 100
+style = "fg:crust bg:lavender"
 
 # Catppuccin – https://catppuccin.com/palette
 
