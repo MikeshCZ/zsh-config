@@ -1,2 +1,335 @@
-# zsh-config
-My personal ininitial config for shell zsh with framework Oh My Zsh. Prompt Starship. Plugins zsh-autosuggestions, zsh-syntax-highlighting. Tools fzf, zoxide, eza, bat, fd, ripgrep and neovim. Midnight Commander (mc) with Catppuccin. Neovim as default editor. Zsh as default shell.
+# Konfigurace zsh pro macOS a Arch Linux (WSL)
+
+Tento repozitář obsahuje konfiguraci shellu zsh a dva instalační skripty. Skripty nainstalují všechny potřebné nástroje. Skripty také nasadí konfigurační soubory.
+
+## Obsah repozitáře
+
+| Soubor | Popis |
+|---|---|
+| `zshrc` | Konfigurace zsh. Cílové umístění je `~/.zshrc`. |
+| `starship.toml` | Konfigurace promptu Starship. Cílové umístění je `~/.config/starship.toml`. |
+| `install-macos.sh` | Instalační skript pro macOS. Skript používá Homebrew. |
+| `install-arch-wsl.sh` | Instalační skript pro Arch Linux ve WSL. Skript používá pacman. |
+| `windows-terminal-catppuccin.json` | Barevná schémata a motivy Catppuccin pro Windows Terminal. |
+| `.gitattributes` | Nastavení Gitu. Soubory mají v každém klonu konce řádků LF. |
+| `LICENSE` | Licence tohoto projektu (MIT). |
+| `LICENSE-catppuccin` | Licence barevných schémat a palet Catppuccin (MIT). |
+
+## Co instalace nastaví
+
+- Shell zsh s frameworkem Oh My Zsh.
+- Prompt Starship.
+- Pluginy `zsh-autosuggestions` a `zsh-syntax-highlighting`.
+- Nástroje `fzf`, `zoxide`, `eza`, `bat`, `fd`, `ripgrep` a `neovim`.
+- Správce souborů Midnight Commander (`mc`) se skinem Catppuccin. Skin používá barvy schématu terminálu.
+- Režim vi pro příkazový řádek.
+- Neovim jako výchozí editor.
+- Zsh jako výchozí shell.
+
+## Požadavky
+
+### macOS
+
+- Připojení k internetu.
+- Uživatelský účet s právy administrátora. Homebrew potřebuje heslo k účtu.
+
+### Arch Linux (WSL)
+
+- Windows s nainstalovaným WSL 2.
+- Distribuce Arch Linux ve WSL.
+- Připojení k internetu.
+- Uživatel s právy `sudo`. Pokud tohoto uživatele nemáte, proveďte postup v části „Vytvořte uživatele“.
+
+## Instalace na macOS
+
+1. Otevřete aplikaci Terminál.
+2. Naklonujte repozitář:
+   ```bash
+   git clone https://github.com/MikeshCZ/zsh-config.git ~/zsh-config
+   ```
+   Pokud macOS zobrazí dialog pro instalaci nástrojů pro vývojáře, klikněte na „Instalovat“. Potom příkaz spusťte znovu.
+3. Přejděte do složky repozitáře:
+   ```bash
+   cd ~/zsh-config
+   ```
+4. Spusťte instalační skript:
+   ```bash
+   bash install-macos.sh
+   ```
+5. Pokud se zobrazí dialog pro instalaci Xcode Command Line Tools, klikněte na „Instalovat“.
+6. Počkejte, až instalace Xcode Command Line Tools skončí. Potom spusťte skript znovu (krok 4).
+7. Pokud skript požádá o heslo, zadejte heslo k účtu na Macu.
+8. Skript zobrazí otázku `Nasadit zshrc do ~/.zshrc? [y/N]`. Zadejte `y` a stiskněte Enter.
+9. Skript zobrazí otázku pro `starship.toml`. Zadejte `y` a stiskněte Enter.
+10. Zavřete okno terminálu.
+11. Otevřete nové okno terminálu.
+12. Nastavte klávesu Option jako klávesu Meta. Zkratka Alt-C pro `fzf` bez tohoto nastavení nefunguje.
+    - Terminál: Nastavení > Profily > Klávesnice > zapněte volbu „Use Option as Meta key“.
+    - iTerm2: Settings > Profiles > Keys > nastavte „Left Option key“ na „Esc+“.
+
+Poznámka: Pokud soubor `~/.zshrc` nebo `~/.config/starship.toml` už existuje, skript nejdříve vytvoří zálohu. Záloha má název `<soubor>.bak.<datum-čas>`.
+
+## Instalace na Arch Linux (WSL)
+
+### Spusťte Arch Linux
+
+1. Otevřete Windows Terminal nebo PowerShell.
+2. Zobrazte seznam distribucí:
+   ```powershell
+   wsl -l -v
+   ```
+3. Spusťte distribuci Arch Linux. Použijte název ze seznamu. Příklad:
+   ```powershell
+   wsl -d archlinux
+   ```
+
+### Vytvořte uživatele
+
+Tento postup proveďte jen tehdy, když jste přihlášeni jako `root` a nemáte běžného uživatele. Místo `<uzivatel>` zadejte své uživatelské jméno.
+
+1. Nainstalujte balíček `sudo`:
+   ```bash
+   pacman -Syu --needed sudo
+   ```
+2. Vytvořte uživatele a přidejte ho do skupiny `wheel`:
+   ```bash
+   useradd -m -G wheel <uzivatel>
+   ```
+3. Nastavte heslo uživatele:
+   ```bash
+   passwd <uzivatel>
+   ```
+4. Povolte skupině `wheel` použití `sudo`:
+   ```bash
+   echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/wheel
+   chmod 440 /etc/sudoers.d/wheel
+   ```
+5. Nastavte uživatele jako výchozího uživatele WSL:
+   ```bash
+   printf '[user]\ndefault=<uzivatel>\n' >> /etc/wsl.conf
+   ```
+6. Ukončete Arch Linux:
+   ```bash
+   exit
+   ```
+7. V PowerShellu zastavte distribuci:
+   ```powershell
+   wsl --terminate archlinux
+   ```
+8. Spusťte distribuci znovu:
+   ```powershell
+   wsl -d archlinux
+   ```
+9. Zkontrolujte přihlášeného uživatele:
+   ```bash
+   whoami
+   ```
+   Příkaz musí zobrazit `<uzivatel>`, ne `root`.
+
+### Nainstalujte prostředí
+
+1. Nainstalujte Git:
+   ```bash
+   sudo pacman -S --needed git
+   ```
+2. Naklonujte repozitář:
+   ```bash
+   git clone https://github.com/MikeshCZ/zsh-config.git ~/zsh-config
+   ```
+3. Přejděte do složky repozitáře:
+   ```bash
+   cd ~/zsh-config
+   ```
+4. Spusťte instalační skript:
+   ```bash
+   bash install-arch-wsl.sh
+   ```
+5. Pokud skript požádá o heslo, zadejte heslo pro `sudo`.
+6. Skript zobrazí otázku `Nasadit zshrc do ~/.zshrc? [y/N]`. Zadejte `y` a stiskněte Enter.
+7. Skript zobrazí otázku pro `starship.toml`. Zadejte `y` a stiskněte Enter.
+8. Pokud skript zobrazí chybu příkazu `chsh`, nastavte výchozí shell ručně:
+   ```bash
+   chsh -s /usr/bin/zsh
+   ```
+9. Ukončete Arch Linux:
+   ```bash
+   exit
+   ```
+10. Spusťte distribuci znovu:
+    ```powershell
+    wsl -d archlinux
+    ```
+
+Poznámka: Spusťte skript jako běžný uživatel, ne jako `root`. Skript instaluje Oh My Zsh a konfiguraci do domovské složky aktuálního uživatele.
+
+## Kontrola instalace
+
+Proveďte tuto kontrolu na macOS i na Arch Linuxu.
+
+1. Zkontrolujte výchozí shell:
+   ```bash
+   echo $SHELL
+   ```
+   Příkaz musí zobrazit cestu, která končí na `zsh`.
+2. Zkontrolujte Starship:
+   ```bash
+   starship --version
+   ```
+3. Zkontrolujte prompt. Prompt musí končit znakem `❯`.
+4. Stiskněte Esc. Kurzor se změní na blok a prompt se změní na `❮`.
+5. Stiskněte `i`. Kurzor se změní na svislou čáru.
+6. Stiskněte Ctrl-R. Musí se zobrazit vyhledávání v historii příkazů (`fzf`).
+7. Zadejte `ll`. Výpis musí mít barvy a sloupec se stavem Gitu (`eza`).
+
+## Nastavení po instalaci
+
+### Lokální nastavení
+
+Soubor `~/.zshrc.local` je pro nastavení jednoho počítače. Do tohoto souboru zapište například aliasy a tokeny. Soubor `~/.zshrc` tento soubor načte automaticky.
+
+Příklad:
+
+```bash
+alias nas='ssh nas'
+export GITHUB_TOKEN='...'
+```
+
+### Hosty SSH
+
+Zapište hosty SSH do souboru `~/.ssh/config`. Zsh potom doplní název hostu po stisku Tab.
+
+Příklad:
+
+```
+Host nas
+    HostName nas.example.ts.net
+    User <uzivatel>
+```
+
+## Barevné schéma Catppuccin
+
+Konfigurace obsahuje barvy Catppuccin ve čtyřech variantách: Latte (světlá), Frappé, Macchiato a Mocha. Výchozí varianta je Frappé.
+
+Barvy se nastavují na dvou místech:
+
+- Paleta promptu Starship. Paleta mění jen barvy promptu.
+- Schéma terminálu. Schéma mění barvy všech programů v terminálu, například `eza`, `mc`, `fzf` a `fastfetch`.
+
+Nastavte na obou místech stejnou variantu.
+
+### Přepněte paletu promptu
+
+1. Zobrazte aktuální paletu:
+   ```bash
+   theme
+   ```
+2. Nastavte jinou paletu. Příklad pro variantu Mocha:
+   ```bash
+   theme mocha
+   ```
+
+Funkce `theme` přijme hodnoty `latte`, `frappe`, `macchiato` a `mocha`. Funkce změní řádek `palette` v souboru `~/.config/starship.toml`. Prompt použije novou paletu na dalším řádku. Funkce nemění schéma terminálu.
+
+### Nastavte schéma ve Windows Terminalu
+
+1. Otevřete Windows Terminal.
+2. Stiskněte Ctrl+Shift+, (čárka). Windows Terminal otevře soubor `settings.json`.
+3. Vytvořte zálohu souboru `settings.json`.
+4. Otevřete soubor `windows-terminal-catppuccin.json` z tohoto repozitáře.
+5. Zkopírujte čtyři objekty z pole `schemes`.
+6. Vložte objekty do pole `"schemes": [ ... ]` v souboru `settings.json`. Oddělte objekty čárkou. Pokud pole `schemes` neexistuje, vytvořte ho.
+7. Zkopírujte čtyři objekty z pole `themes` do pole `"themes": [ ... ]` v souboru `settings.json`. Tento krok je volitelný. Motiv mění barvy záložek a okna.
+8. Uložte soubor `settings.json`.
+9. Otevřete nastavení (Ctrl+,).
+10. Vyberte Profily > Arch Linux > Vzhled > Barevné schéma.
+11. Vyberte schéma, například „Catppuccin Frappe“. Pokud chcete schéma pro všechny profily, nastavte ho v části Výchozí.
+12. Volitelně vyberte Vzhled > Motiv > „Catppuccin Frappe“.
+13. Uložte nastavení.
+
+### Nastavte schéma na macOS
+
+Catppuccin má oficiální schémata pro terminály na macOS. Postup instalace je v repozitáři každého schématu.
+
+- Terminal.app: https://github.com/catppuccin/Terminal.app
+- iTerm2: https://github.com/catppuccin/iterm
+
+### Midnight Commander
+
+Instalační skript nainstaluje skin Catppuccin a nastaví ho jako výchozí. Skin používá barvy schématu terminálu. Pokud terminál nemá schéma Catppuccin, skin zobrazí jiné barvy.
+
+Pokud chcete skin nastavit ručně, proveďte tyto kroky:
+
+1. Spusťte `mc`.
+2. Stiskněte F9 a vyberte Options > Appearance.
+3. Vyberte skin `catppuccin`.
+4. Stiskněte F9 a vyberte Options > Save setup.
+
+Zdroj barev: https://catppuccin.com/palette
+
+## Aktualizace
+
+1. Přejděte do složky repozitáře:
+   ```bash
+   cd ~/zsh-config
+   ```
+2. Stáhněte novou verzi repozitáře:
+   ```bash
+   git pull
+   ```
+3. Spusťte instalační skript. Na macOS spusťte `bash install-macos.sh`. Na Arch Linuxu spusťte `bash install-arch-wsl.sh`. Skript aktualizuje balíčky, pluginy a skin pro `mc`.
+4. Skript zobrazí otázky pro nasazení souborů `zshrc` a `starship.toml`.
+   - Pokud chcete novou verzi konfigurace, zadejte `y`. Skript nejdříve vytvoří zálohu stávajícího souboru.
+   - Pokud chcete stávající konfiguraci zachovat, zadejte `N`.
+5. Aktualizujte Oh My Zsh:
+   ```bash
+   omz update
+   ```
+
+Poznámka: Zapište vlastní nastavení do souboru `~/.zshrc.local`, ne do souboru `~/.zshrc`. Aktualizace soubor `~/.zshrc` přepíše, ale soubor `~/.zshrc.local` nezmění.
+
+Poznámka: Funkce `theme` mění řádek `palette` v souboru `~/.config/starship.toml`. Pokud nasadíte novou verzi souboru `starship.toml`, nastavte paletu znovu.
+
+## Řešení problémů
+
+| Problém | Příčina | Řešení |
+|---|---|---|
+| Skript zobrazí chybu `$'\r': command not found`. | Soubory mají konce řádků z Windows. | Ve složce repozitáře spusťte `sed -i 's/\r$//' *.sh zshrc starship.toml`. |
+| Shell zobrazí zprávu `Oh My Zsh není nainstalovaný`. | Instalace Oh My Zsh neproběhla. | Spusťte instalační skript znovu. |
+| Prompt zobrazí čtverce místo symbolů. | Terminál nepoužívá kódování UTF-8 nebo písmo neobsahuje symboly. | Zkontrolujte výstup příkazu `locale`. Hodnota `LANG` musí obsahovat `UTF-8`. Nastavte v terminálu jiné písmo. |
+| Zkratka Alt-C na macOS zapíše znak `ç`. | Klávesa Option nefunguje jako klávesa Meta. | Proveďte krok 12 v části „Instalace na macOS“. |
+| Příkaz `tailscale` na macOS nefunguje. | CLI Tailscale není v `PATH`. | V aplikaci Tailscale použijte volbu „Install CLI“. Konfigurace také obsahuje záložní alias pro aplikaci ve složce `/Applications`. |
+
+## Slovník pojmů
+
+| Anglicky | Česky |
+|---|---|
+| shell | shell (příkazový interpret) |
+| prompt | prompt (výzva příkazového řádku) |
+| plugin | plugin (rozšíření) |
+| package manager | správce balíčků |
+| default shell | výchozí shell |
+| backup | záloha |
+| deploy | nasadit |
+| locale | locale (jazykové a regionální nastavení) |
+| palette | paleta (sada barev promptu) |
+| color scheme | barevné schéma (barvy terminálu) |
+| theme | motiv (barvy záložek a okna) |
+| skin | skin (vzhled programu `mc`) |
+
+## Licence
+
+Tento projekt je pod licencí MIT. Text licence je v souboru `LICENSE`.
+
+### Software třetích stran
+
+Soubor `windows-terminal-catppuccin.json` obsahuje barevná schémata a motivy z repozitáře [catppuccin/windows-terminal](https://github.com/catppuccin/windows-terminal). Palety v souboru `starship.toml` používají hodnoty barev z repozitáře [catppuccin/palette](https://github.com/catppuccin/palette). Pro tyto části platí licence MIT, Copyright (c) 2021 Catppuccin. Text licence je v souboru `LICENSE-catppuccin`.
+
+Instalační skripty stahují další software z jeho původních zdrojů:
+
+- [Oh My Zsh](https://github.com/ohmyzsh/ohmyzsh)
+- [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions)
+- [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting)
+- [Catppuccin pro Midnight Commander](https://github.com/catppuccin/mc)
+- balíčky ze správce balíčků Homebrew a pacman
+
+Tento repozitář neobsahuje kopii tohoto softwaru. Pro tento software platí licence v jeho repozitáři nebo balíčku.

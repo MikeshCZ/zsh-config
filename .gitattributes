@@ -1,0 +1,2 @@
+# Vždy LF konce řádků, i při core.autocrlf=true
+* text=auto eol=lf
