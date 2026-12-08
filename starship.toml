@@ -6,17 +6,24 @@ command_timeout = 1000
 # Možnosti: catppuccin_latte | catppuccin_frappe | catppuccin_macchiato | catppuccin_mocha
 palette = "catppuccin_frappe"
 
-# Řádek 1: informace vlevo, chybový kód / délka běhu / úlohy / čas vpravo
+# Řádek 1: inverzní pás – cesta (modrá) ▓▒░ přechod do pásu surface0 s gitem,
+#          vpravo chybový kód / délka běhu / úlohy, ░▒▓ přechod do času (levandulová)
 # Řádek 2: symbol promptu
+#
+# Pravidlo pro úpravy: každý text v řádku 1 musí mít v [](...) i bg:,
+# jinak v pásu vznikne mezera s pozadím terminálu. Proto jsou mezery
+# uvnitř hranatých závorek, ne mimo ně.
 format = """
 $username$hostname$directory$git_branch$git_state$git_status\
 $fill\
 $status$cmd_duration$jobs$time\
-$line_break$character"""
+$line_break\
+$character"""
 
-# Mezery mezi informacemi vlevo a časem vpravo
+# Pás mezi levou a pravou částí
 [fill]
 symbol = " "
+style = "bg:surface0"
 
 # Symbol promptu ukazuje i vi mód: ❯ insert, ❮ normal
 [character]
@@ -24,68 +31,70 @@ success_symbol = "[❯](bold green)"
 error_symbol = "[❯](bold red)"
 vimcmd_symbol = "[❮](bold yellow)"
 
-# Cesta jako v p10k: plná od ~, dlouhé mezilehlé složky zkrácené na 1 znak,
-# kořen git repozitáře zvýrazněný
+# Uživatel a host jen přes SSH, na stejném pozadí jako cesta
+[username]
+show_always = false
+format = "[ $user](fg:crust bg:blue)"
+
+[hostname]
+ssh_only = true
+format = "[@$hostname](fg:crust bg:blue)"
+
+# Cesta: plná od ~, mezilehlé složky zkrácené na 1 znak, kořen repozitáře tučně.
+# Na konci přechod ▓▒░ z modré do pásu.
 [directory]
-style = "bold blue"
-before_repo_root_style = "blue"
-repo_root_style = "bold sapphire"
+style = "fg:crust bg:blue"
+before_repo_root_style = "fg:crust bg:blue"
+repo_root_style = "bold fg:crust bg:blue"
+read_only_style = "fg:red bg:blue"
+read_only = "🔒 "
 truncation_length = 4
 truncate_to_repo = false
 fish_style_pwd_dir_length = 1
-read_only = " 🔒"
+format = "[ $path ]($style)[$read_only]($read_only_style)[▓▒░](fg:blue bg:surface0)"
+repo_root_format = "[ $before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path ]($style)[$read_only]($read_only_style)[▓▒░](fg:blue bg:surface0)"
 
 [git_branch]
 symbol = ""                 # Nerd Font; bez něj dej symbol = ""
-format = "[$symbol$branch]($style) "
-style = "bold green"
+format = "[ $symbol$branch ](fg:green bg:surface0)"
 
 # merge / rebase / cherry-pick
 [git_state]
-style = "bold yellow"
+format = '[\($state( $progress_current/$progress_total)\) ](bold fg:yellow bg:surface0)'
 
 # Formát p10k: ⇣behind ⇡ahead *stash ~konflikty +staged !změněné ?nesledované
 [git_status]
 format = "($ahead_behind$stashed$conflicted$staged$modified$renamed$deleted$untracked)"
-ahead      = "[⇡${count}](green) "
-behind     = "[⇣${count}](green) "
-diverged   = "[⇣${behind_count}⇡${ahead_count}](green) "
+ahead      = "[⇡${count} ](fg:green bg:surface0)"
+behind     = "[⇣${count} ](fg:green bg:surface0)"
+diverged   = "[⇣${behind_count}⇡${ahead_count} ](fg:green bg:surface0)"
 up_to_date = ""
-stashed    = "[*${count}](green) "
-conflicted = "[~${count}](red) "
-staged     = "[+${count}](yellow) "
-modified   = "[!${count}](yellow) "
-renamed    = "[»${count}](yellow) "
-deleted    = "[✘${count}](yellow) "
-untracked  = "[?${count}](blue) "
+stashed    = "[*${count} ](fg:green bg:surface0)"
+conflicted = "[~${count} ](fg:red bg:surface0)"
+staged     = "[+${count} ](fg:yellow bg:surface0)"
+modified   = "[!${count} ](fg:yellow bg:surface0)"
+renamed    = "[»${count} ](fg:yellow bg:surface0)"
+deleted    = "[✘${count} ](fg:yellow bg:surface0)"
+untracked  = "[?${count} ](fg:sky bg:surface0)"
 
-# Pravá strana
+# Pravá strana pásu
 [status]
 disabled = false
 symbol = "✘"
-format = "[$symbol$status]($style) "
-style = "red"
+format = "[$symbol$status ](fg:red bg:surface0)"
 
 [cmd_duration]
 min_time = 3000
-format = "[$duration]($style) "
-style = "yellow"
+format = "[$duration ](fg:yellow bg:surface0)"
 
 [jobs]
-format = "[$symbol$number]($style) "
+format = "[$symbol$number ](fg:sky bg:surface0)"
 
+# Čas: přechod ░▒▓ z pásu do levandulové
 [time]
 disabled = false
 time_format = "%H:%M:%S"
-format = "[$time]($style)"
-style = "overlay1"
-
-[username]
-show_always = false
-
-[hostname]
-ssh_only = true
-format = "[@$hostname]($style) "
+format = "[░▒▓](fg:lavender bg:surface0)[ $time ](fg:crust bg:lavender)"
 
 # Catppuccin – https://catppuccin.com/palette
 
