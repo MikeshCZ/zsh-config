@@ -187,6 +187,10 @@ fi
 if (( ! $+commands[tailscale] )) && [[ -n $IS_MAC && -x /Applications/Tailscale.app/Contents/MacOS/Tailscale ]]; then
   alias tailscale='/Applications/Tailscale.app/Contents/MacOS/Tailscale'
 fi
+# Ve WSL ovládat Tailscale nainstalovaný na Windows (tailscale.exe přes interop)
+if (( ! $+commands[tailscale] )) && [[ -n $IS_WSL && -x "/mnt/c/Program Files/Tailscale/tailscale.exe" ]]; then
+  alias tailscale='"/mnt/c/Program Files/Tailscale/tailscale.exe"'
+fi
 alias ts='tailscale'
 alias tss='tailscale status'
 alias tsip='tailscale ip -4'
