@@ -85,6 +85,15 @@ Set-Alias -Name vim -Value nvim
 Set-Alias -Name vi  -Value nvim
 function psconfig { nvim $PROFILE }
 
+# Midnight Commander (mcwin32): alias, pokud instalátor nepřidal mc do PATH
+if (-not (Get-Command mc -ErrorAction SilentlyContinue)) {
+    foreach ($dir in ${env:ProgramFiles(x86)}, $env:ProgramFiles) {
+        if (-not $dir) { continue }
+        $mcExe = Join-Path $dir 'Midnight Commander\mc.exe'
+        if (Test-Path $mcExe) { Set-Alias -Name mc -Value $mcExe; break }
+    }
+}
+
 
 # ── 6) Tailscale ─────────────────────────────────────────────────────────────
 $tailscaleExe = Join-Path $env:ProgramFiles 'Tailscale\tailscale.exe'

@@ -33,6 +33,7 @@ $Packages = @(
     'sharkdp.fd'
     'BurntSushi.ripgrep.MSVC'
     'Neovim.Neovim'
+    'GNU.MidnightCommander'
 )
 
 foreach ($id in $Packages) {
@@ -49,6 +50,45 @@ foreach ($id in $Packages) {
 # Nové programy jsou v PATH až v novém okně – obnovit PATH pro tento běh
 $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' +
             [Environment]::GetEnvironmentVariable('Path', 'User')
+
+# ── Midnight Commander do PATH ───────────────────────────────────────────────
+# Instalátor mcwin32 nepřidává mc.exe do PATH. Skript najde složku s mc.exe
+# a přidá ji do PATH uživatele.
+if (-not (Get-Command mc -ErrorAction SilentlyContinue)) {
+    $mcDirs = @()
+    foreach ($base in ${env:ProgramFiles(x86)}, $env:ProgramFiles, (Join-Path $env:LOCALAPPDATA 'Programs')) {
+        if ($base) { $mcDirs += Join-Path $base 'Midnight Commander' }
+    }
+    # Složka z registru odinstalace (pokud instalátor zvolil jiné umístění)
+    $uninstallKeys = @(
+        'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
+        'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+        'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
+    )
+    $mcDirs += Get-ItemProperty $uninstallKeys -ErrorAction SilentlyContinue |
+        Where-Object { $_.DisplayName -like '*Midnight Commander*' -and $_.InstallLocation } |
+        ForEach-Object { $_.InstallLocation.TrimEnd('\') }
+
+    $mcDir = $mcDirs | Where-Object { Test-Path (Join-Path $_ 'mc.exe') } | Select-Object -First 1
+    if ($mcDir) {
+        # Zápis přímo do registru zachová typ REG_EXPAND_SZ a proměnné jako %USERPROFILE%.
+        # [Environment]::SetEnvironmentVariable by PATH uložil rozbalený jako REG_SZ.
+        $envKey  = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
+        $rawPath = $envKey.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+        if (($rawPath -split ';') -notcontains $mcDir) {
+            $newPath = if ($rawPath) { "$($rawPath.TrimEnd(';'));$mcDir" } else { $mcDir }
+            $envKey.SetValue('Path', $newPath, [Microsoft.Win32.RegistryValueKind]::ExpandString)
+            # Oznámit změnu prostředí ostatním programům (nová okna uvidí nový PATH)
+            [Environment]::SetEnvironmentVariable('ZSH_CONFIG_PATH_REFRESH', '1', 'User')
+            [Environment]::SetEnvironmentVariable('ZSH_CONFIG_PATH_REFRESH', $null, 'User')
+            Info "mc: složka přidána do PATH uživatele – $mcDir"
+        }
+        $envKey.Close()
+        $env:Path += ";$mcDir"
+    } else {
+        Warn 'mc.exe se nepodařilo najít – Midnight Commander se do PATH nepřidal'
+    }
+}
 
 # ── Execution policy (bez ní PowerShell profil nenačte) ──────────────────────
 $policy = Get-ExecutionPolicy
@@ -85,6 +125,58 @@ if (-not (Get-Module -ListAvailable PSFzf)) {
     Install-Module -Name PSFzf -Repository PSGallery -Scope CurrentUser -Force
 } else {
     Info 'PSFzf už je nainstalovaný'
+}
+
+# ── Midnight Commander: skin Catppuccin ──────────────────────────────────────
+# mcwin32: skiny v %LOCALAPPDATA%\Midnight Commander\skins, konfigurace v %APPDATA%\Midnight Commander.
+# Repozitář skinu je mimo složku skins, jinak by ho mc nabízel jako další skin.
+# Windows bez režimu pro vývojáře neumí symbolický odkaz, proto se skin kopíruje.
+if (Get-Command git -ErrorAction SilentlyContinue) {
+    $mcData   = Join-Path $env:LOCALAPPDATA 'Midnight Commander'
+    $mcConfig = Join-Path $env:APPDATA 'Midnight Commander'
+    $mcRepo   = Join-Path $mcData 'catppuccin-repo'
+    $mcSkins  = Join-Path $mcData 'skins'
+    New-Item -ItemType Directory -Force -Path $mcSkins, $mcConfig | Out-Null
+
+    if (Test-Path (Join-Path $mcRepo '.git')) {
+        Info 'Aktualizace skinu Catppuccin pro mc'
+        git -C $mcRepo pull --ff-only --quiet
+    } else {
+        Info 'Klonuji skin Catppuccin pro mc'
+        git clone -c core.autocrlf=false -c core.eol=lf --depth 1 --quiet https://github.com/catppuccin/mc $mcRepo
+    }
+
+    $skinSource = Join-Path $mcRepo 'catppuccin.ini'
+    if (Test-Path $skinSource) {
+        Copy-Item $skinSource (Join-Path $mcSkins 'catppuccin.ini') -Force
+
+        # Nastavení skin=catppuccin v souboru ini (sekce [Midnight-Commander])
+        $mcIni = Join-Path $mcConfig 'ini'
+        $utf8  = [Text.UTF8Encoding]::new($false)
+        $list  = New-Object 'System.Collections.Generic.List[string]'
+        if (Test-Path $mcIni) { $list.AddRange([string[]][IO.File]::ReadAllLines($mcIni, $utf8)) }
+
+        $skinIndex = -1
+        for ($i = 0; $i -lt $list.Count; $i++) { if ($list[$i] -match '^skin=') { $skinIndex = $i; break } }
+        if ($skinIndex -ge 0) {
+            $list[$skinIndex] = 'skin=catppuccin'
+        } else {
+            $section = $list.IndexOf('[Midnight-Commander]')
+            if ($section -ge 0) {
+                $list.Insert($section + 1, 'skin=catppuccin')
+            } else {
+                if ($list.Count -gt 0) { $list.Add('') }
+                $list.Add('[Midnight-Commander]')
+                $list.Add('skin=catppuccin')
+            }
+        }
+        [IO.File]::WriteAllLines($mcIni, $list.ToArray(), $utf8)
+        Info 'mc: skin catppuccin nastaven'
+    } else {
+        Warn 'Skin Catppuccin pro mc se nepodařilo stáhnout'
+    }
+} else {
+    Warn 'git není v PATH – skin pro mc se nenainstaloval. Spusťte skript znovu v novém okně.'
 }
 
 # ── Konfigurační soubory (jen se souhlasem, se zálohou) ──────────────────────

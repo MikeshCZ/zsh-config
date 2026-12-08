@@ -178,6 +178,8 @@ Poznámka: Spusťte skript jako běžný uživatel, ne jako `root`. Skript insta
 
 Profil pro Windows PowerShell 5.1 nastaví prompt Starship se stejnou konfigurací jako v zsh. Profil nastaví také režim vi, návrhy z historie, fzf, zoxide, eza a bat. Profil nepoužívá zsh.
 
+Instalační skript nainstaluje také Midnight Commander pro Windows ([mcwin32](https://github.com/adamyg/mcwin32)) se skinem Catppuccin.
+
 ### Nainstalujte prostředí
 
 1. Otevřete Windows PowerShell. Nepoužívejte PowerShell 7 (`pwsh`).
@@ -229,7 +231,7 @@ Poznámka: Skript nainstaluje novější modul PSReadLine. Windows PowerShell 5.
 | `fzf` | Ctrl+T, Ctrl+R, Alt+C | Ctrl+T, Ctrl+R |
 | Přepínání palety | `theme` | `theme` |
 | Indikátor baterie | macOS ano, WSL ne | ano |
-| Colorscripts a `mc` | ano | ne |
+| Colorscripts | ano | ne |
 
 Příkazy `ls` a `cat` vracejí v PowerShellu objekty pro další příkazy v rouře. Proto je profil nemění.
 
