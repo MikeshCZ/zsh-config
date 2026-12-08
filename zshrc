@@ -15,6 +15,12 @@
 #   git clone https://github.com/zsh-users/zsh-syntax-highlighting ~/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting
 # ─────────────────────────────────────────────────────────────────────────────
 
+# ── 0) Colorscript – náhodný obrázek při startu ──────────────────────────────
+# Skripty nasadí instalační skript do ~/.config/colorscripts
+if [[ -r ~/.config/colorscripts/colorscript.zsh ]]; then
+  source ~/.config/colorscripts/colorscript.zsh
+  colorscript -r
+fi
 
 # ── 1) Detekce systému ───────────────────────────────────────────────────────
 IS_MAC=; IS_WSL=
@@ -59,6 +65,9 @@ zstyle ':omz:update' frequency 14
 
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
+
+ENABLE_CORRECTION="true"
+COMPLETION_WAITING_DOTS="true"
 
 plugins=(git)
 # Externí pluginy přidat jen pokud jsou naklonované (jinak OMZ hlásí chybu).
@@ -225,7 +234,15 @@ theme() {
 compdef '_values paleta latte frappe macchiato mocha' theme 2>/dev/null
 
 
-# ── 12) zoxide, lokální nastavení, prompt (pořadí je důležité) ───────────────
+# ── 12) Ostatní aliasy (před ~/.zshrc.local, aby je šlo přepsat) ─────────────
+alias zshconfig="nvim ~/.zshrc"
+alias ohmyzsh="nvim ~/.oh-my-zsh"
+alias vim="nvim"
+alias vi="nvim"
+alias py="python3"
+
+
+# ── 13) zoxide, lokální nastavení, prompt (pořadí je důležité) ───────────────
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"     # z <část názvu>, zi = interaktivně
 
 [[ -r ~/.zshrc.local ]] && source ~/.zshrc.local

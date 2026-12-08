@@ -108,6 +108,20 @@ deploy() {
 deploy "$SCRIPT_DIR/zshrc"         "$HOME/.zshrc"
 deploy "$SCRIPT_DIR/starship.toml" "$HOME/.config/starship.toml"
 
+# ── Colorscripts (náhodný obrázek při startu shellu) ─────────────────────────
+# Kopíruje soubory z repozitáře do ~/.config/colorscripts. Vlastní soubory v cíli zůstanou.
+if [[ -d $SCRIPT_DIR/colorscripts ]]; then
+  CS_DIR="$HOME/.config/colorscripts"
+  info "Kopíruji colorscripts do $CS_DIR"
+  mkdir -p "$CS_DIR"
+  cp -R "$SCRIPT_DIR/colorscripts/." "$CS_DIR/"
+  # Git na Windows (core.filemode=false) ukládá soubory bez příznaku spustitelnosti.
+  # Losování vybírá jen spustitelné soubory, proto ho nastavit tady.
+  # colorscript.zsh se načítá přes source a spustitelný být nesmí, jinak by ho losování vybralo.
+  find "$CS_DIR" -maxdepth 1 -type f ! -name '.*' ! -name 'colorscript.zsh' -exec chmod +x {} +
+  chmod -x "$CS_DIR/colorscript.zsh" 2>/dev/null || true
+fi
+
 # ── Výchozí shell (na macOS je zsh výchozí od Cataliny, jen pro jistotu) ─────
 CURRENT_SHELL="$(dscl . -read "/Users/$USER" UserShell | awk '{print $2}')"
 if [[ $CURRENT_SHELL != */zsh ]]; then

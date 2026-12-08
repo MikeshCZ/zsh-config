@@ -1,0 +1,14 @@
+#!/bin/sh
+
+#!/bin/sh
+
+R=$(printf '\033[31m')      # červená barva
+L=$(printf '\033[91m')      # světle červená barva
+
+RESET=$(printf '\033[0m')
+
+cat << EOF
+${R}╭─╮╷╭╮╷╷ ╷╭─╴╭─╮╭─╮╭─╴╶┬╴
+${L}╰─╮││╰┤│ ││  ├┬╯├─┤├╴  │ 
+${R}╰─╯╵╵ ╵╰─╯╰─╴╵╰╴╵ ╵╵   ╵ ${RESET}
+EOF

@@ -11,9 +11,11 @@ Tento repozitář obsahuje konfiguraci shellu zsh a dva instalační skripty. Sk
 | `install-macos.sh` | Instalační skript pro macOS. Skript používá Homebrew. |
 | `install-arch-wsl.sh` | Instalační skript pro Arch Linux ve WSL. Skript používá pacman. |
 | `windows-terminal-catppuccin.json` | Barevná schémata a motivy Catppuccin pro Windows Terminal. |
+| `colorscripts/` | Skripty s barevnými obrázky a soubor `colorscript.zsh` s funkcí `colorscript`. Cílové umístění je `~/.config/colorscripts`. |
 | `.gitattributes` | Nastavení Gitu. Soubory mají v každém klonu konce řádků LF. |
 | `LICENSE` | Licence tohoto projektu (MIT). |
 | `LICENSE-catppuccin` | Licence barevných schémat a palet Catppuccin (MIT). |
+| `LICENSE-shell-color-scripts` | Licence skriptů z projektu Shell Color Scripts (MIT). |
 
 ## Co instalace nastaví
 
@@ -22,6 +24,7 @@ Tento repozitář obsahuje konfiguraci shellu zsh a dva instalační skripty. Sk
 - Pluginy `zsh-autosuggestions` a `zsh-syntax-highlighting`.
 - Nástroje `fzf`, `zoxide`, `eza`, `bat`, `fd`, `ripgrep` a `neovim`.
 - Správce souborů Midnight Commander (`mc`) se skinem Catppuccin. Skin používá barvy schématu terminálu.
+- Náhodný barevný obrázek při startu shellu (funkce `colorscript`).
 - Režim vi pro příkazový řádek.
 - Neovim jako výchozí editor.
 - Zsh jako výchozí shell.
@@ -206,6 +209,34 @@ Host nas
     User <uzivatel>
 ```
 
+## Colorscripts
+
+Při startu shellu zobrazí funkce `colorscript` náhodný barevný obrázek. Funkce vybere jen obrázek, který se vejde do okna terminálu. Instalační skript zkopíruje obrázky do složky `~/.config/colorscripts`.
+
+| Příkaz | Popis |
+|---|---|
+| `colorscript` | Zobrazí náhodný obrázek, který se vejde do okna. Stejně funguje `colorscript -r`. |
+| `colorscript -l` | Zobrazí seznam obrázků, které se vejdou do okna. |
+| `colorscript -a` | Zobrazí seznam všech obrázků. |
+| `colorscript <název>` | Zobrazí jeden obrázek. Příklad: `colorscript arch`. |
+| `colorscript -i` | Změří výšku všech obrázků a uloží ji do souboru `.heights`. |
+
+### Přidejte vlastní obrázek
+
+1. Zkopírujte skript s obrázkem do složky `~/.config/colorscripts`.
+2. Nastavte příznak spustitelnosti:
+   ```bash
+   chmod +x ~/.config/colorscripts/<název>
+   ```
+3. Změřte výšku obrázků znovu:
+   ```bash
+   colorscript -i
+   ```
+
+Pokud chcete obrázek vyřadit z výběru, přesuňte ho do složky `~/.config/colorscripts/_tests`.
+
+Poznámka: Obrázek `unowns` potřebuje `python3`. Obrázek `fetch-master-6000` potřebuje `perl`. Pokud program chybí, obrázek zobrazí chybu.
+
 ## Barevné schéma Catppuccin
 
 Konfigurace obsahuje barvy Catppuccin ve čtyřech variantách: Latte (světlá), Frappé, Macchiato a Mocha. Výchozí varianta je Frappé.
@@ -276,7 +307,7 @@ Zdroj barev: https://catppuccin.com/palette
    ```bash
    git pull
    ```
-3. Spusťte instalační skript. Na macOS spusťte `bash install-macos.sh`. Na Arch Linuxu spusťte `bash install-arch-wsl.sh`. Skript aktualizuje balíčky, pluginy a skin pro `mc`.
+3. Spusťte instalační skript. Na macOS spusťte `bash install-macos.sh`. Na Arch Linuxu spusťte `bash install-arch-wsl.sh`. Skript aktualizuje balíčky, pluginy a skin pro `mc`. Skript také zkopíruje colorscripts do složky `~/.config/colorscripts`. Soubory se stejným názvem skript přepíše.
 4. Skript zobrazí otázky pro nasazení souborů `zshrc` a `starship.toml`.
    - Pokud chcete novou verzi konfigurace, zadejte `y`. Skript nejdříve vytvoří zálohu stávajícího souboru.
    - Pokud chcete stávající konfiguraci zachovat, zadejte `N`.
@@ -323,6 +354,10 @@ Tento projekt je pod licencí MIT. Text licence je v souboru `LICENSE`.
 ### Software třetích stran
 
 Soubor `windows-terminal-catppuccin.json` obsahuje barevná schémata a motivy z repozitáře [catppuccin/windows-terminal](https://github.com/catppuccin/windows-terminal). Palety v souboru `starship.toml` používají hodnoty barev z repozitáře [catppuccin/palette](https://github.com/catppuccin/palette). Pro tyto části platí licence MIT, Copyright (c) 2021 Catppuccin. Text licence je v souboru `LICENSE-catppuccin`.
+
+Většina skriptů ve složce `colorscripts` pochází z projektu [Shell Color Scripts](https://gitlab.com/dwt1/shell-color-scripts), který sestavil Derek Taylor (DistroTube). Pro tyto skripty platí licence MIT, Copyright (c) 2020 Derek Taylor. Text licence je v souboru `LICENSE-shell-color-scripts`.
+
+Autor skriptů `sinucraft`, `sinucraft-2`, `sinucraft-3` a `sinucraft-4` je Michal Šára. Pro tyto soubory platí licence tohoto projektu (soubor `LICENSE`).
 
 Instalační skripty stahují další software z jeho původních zdrojů:
 
