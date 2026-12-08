@@ -248,8 +248,3 @@ alias py="python3"
 [[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
 
 (( $+commands[starship] )) && eval "$(starship init zsh)"
-
-# Čára přes šířku okna před každým promptem (barva 8 = šedá ze schématu terminálu).
-# Musí být až za starship init: starship_precmd musí přečíst návratový kód jako první.
-_prompt_rule() { print -P "%F{8}${(l:COLUMNS::─:)}%f" }
-precmd_functions+=(_prompt_rule)

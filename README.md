@@ -1,6 +1,6 @@
-# Konfigurace zsh pro macOS a Arch Linux (WSL)
+# Konfigurace shellu pro macOS, Arch Linux (WSL) a Windows
 
-Tento repozitář obsahuje konfiguraci shellu zsh a dva instalační skripty. Skripty nainstalují všechny potřebné nástroje. Skripty také nasadí konfigurační soubory.
+Tento repozitář obsahuje konfiguraci shellu zsh pro macOS a Arch Linux (WSL), profil pro Windows PowerShell 5.1 a tři instalační skripty. Skripty nainstalují všechny potřebné nástroje. Skripty také nasadí konfigurační soubory.
 
 ## Obsah repozitáře
 
@@ -10,6 +10,8 @@ Tento repozitář obsahuje konfiguraci shellu zsh a dva instalační skripty. Sk
 | `starship.toml` | Konfigurace promptu Starship. Cílové umístění je `~/.config/starship.toml`. |
 | `install-macos.sh` | Instalační skript pro macOS. Skript používá Homebrew. |
 | `install-arch-wsl.sh` | Instalační skript pro Arch Linux ve WSL. Skript používá pacman. |
+| `install-windows.ps1` | Instalační skript pro Windows PowerShell 5.1. Skript používá winget. |
+| `powershell-profile.ps1` | Profil Windows PowerShellu. Cílové umístění je `$PROFILE`. |
 | `windows-terminal-catppuccin.json` | Barevná schémata a motivy Catppuccin pro Windows Terminal. |
 | `colorscripts/` | Skripty s barevnými obrázky a soubor `colorscript.zsh` s funkcí `colorscript`. Cílové umístění je `~/.config/colorscripts`. |
 | `.gitattributes` | Nastavení Gitu. Soubory mají v každém klonu konce řádků LF. |
@@ -42,6 +44,13 @@ Tento repozitář obsahuje konfiguraci shellu zsh a dva instalační skripty. Sk
 - Distribuce Arch Linux ve WSL.
 - Připojení k internetu.
 - Uživatel s právy `sudo`. Pokud tohoto uživatele nemáte, proveďte postup v části „Vytvořte uživatele“.
+
+### Windows (PowerShell)
+
+- Windows 10 nebo Windows 11.
+- Aplikace App Installer (příkaz `winget`).
+- Připojení k internetu.
+- Písmo Nerd Font v terminálu. Prompt používá symboly z tohoto písma pro větev Gitu a pro baterii.
 
 ## Instalace na macOS
 
@@ -164,6 +173,65 @@ Tento postup proveďte jen tehdy, když jste přihlášeni jako `root` a nemáte
     ```
 
 Poznámka: Spusťte skript jako běžný uživatel, ne jako `root`. Skript instaluje Oh My Zsh a konfiguraci do domovské složky aktuálního uživatele.
+
+## Instalace na Windows (PowerShell 5.1)
+
+Profil pro Windows PowerShell 5.1 nastaví prompt Starship se stejnou konfigurací jako v zsh. Profil nastaví také režim vi, návrhy z historie, fzf, zoxide, eza a bat. Profil nepoužívá zsh.
+
+### Nainstalujte prostředí
+
+1. Otevřete Windows PowerShell. Nepoužívejte PowerShell 7 (`pwsh`).
+2. Nainstalujte Git:
+   ```powershell
+   winget install --id Git.Git --exact
+   ```
+3. Zavřete okno a otevřete nové okno Windows PowerShellu. Nové okno načte aktualizovanou proměnnou `PATH`.
+4. Naklonujte repozitář:
+   ```powershell
+   git clone https://github.com/MikeshCZ/zsh-config.git $HOME\zsh-config
+   ```
+5. Přejděte do složky repozitáře:
+   ```powershell
+   cd $HOME\zsh-config
+   ```
+6. Spusťte instalační skript:
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\install-windows.ps1
+   ```
+7. Skript zobrazí otázku `Nasadit powershell-profile.ps1 do ...? [y/N]`. Zadejte `y` a stiskněte Enter.
+8. Skript zobrazí otázku pro `starship.toml`. Zadejte `y` a stiskněte Enter.
+9. Zavřete okno a otevřete nové okno Windows PowerShellu.
+
+Poznámka: Skript nastaví zásady spouštění (ExecutionPolicy) na `RemoteSigned` pro aktuálního uživatele. Bez tohoto nastavení PowerShell profil nenačte.
+
+Poznámka: Skript nainstaluje novější modul PSReadLine. Windows PowerShell 5.1 obsahuje verzi 2.0. Tato verze nezobrazuje návrhy z historie. Nová verze se načte až v novém okně.
+
+### Zkontrolujte instalaci
+
+1. Zkontrolujte Starship:
+   ```powershell
+   starship --version
+   ```
+2. Zkontrolujte prompt. Prompt musí začínat barevným pásem s cestou.
+3. Stiskněte Esc. Kurzor se změní na blok.
+4. Stiskněte `i`. Kurzor se změní na svislou čáru.
+5. Stiskněte Ctrl+R. Musí se zobrazit vyhledávání v historii příkazů (`fzf`).
+6. Zadejte `ll`. Výpis musí mít barvy a sloupec se stavem Gitu (`eza`).
+
+### Rozdíly proti zsh
+
+| Funkce | zsh | PowerShell |
+|---|---|---|
+| Výpis souborů přes `eza` | `ls`, `l`, `ll`, `la`, `lt` | `l`, `ll`, `la`, `lt` |
+| Zobrazení souboru přes `bat` | `cat` | `bat` |
+| Úprava konfigurace | `zshconfig` | `psconfig` |
+| Lokální nastavení | `~/.zshrc.local` | `profile.local.ps1` ve složce, kterou zobrazí příkaz `Split-Path $PROFILE` |
+| `fzf` | Ctrl+T, Ctrl+R, Alt+C | Ctrl+T, Ctrl+R |
+| Přepínání palety | `theme` | `theme` |
+| Indikátor baterie | macOS ano, WSL ne | ano |
+| Colorscripts a `mc` | ano | ne |
+
+Příkazy `ls` a `cat` vracejí v PowerShellu objekty pro další příkazy v rouře. Proto je profil nemění.
 
 ## Kontrola instalace
 
@@ -307,7 +375,7 @@ Zdroj barev: https://catppuccin.com/palette
    ```bash
    git pull
    ```
-3. Spusťte instalační skript. Na macOS spusťte `bash install-macos.sh`. Na Arch Linuxu spusťte `bash install-arch-wsl.sh`. Skript aktualizuje balíčky, pluginy a skin pro `mc`. Skript také zkopíruje colorscripts do složky `~/.config/colorscripts`. Soubory se stejným názvem skript přepíše.
+3. Spusťte instalační skript. Na macOS spusťte `bash install-macos.sh`. Na Arch Linuxu spusťte `bash install-arch-wsl.sh`. Na Windows spusťte `powershell -NoProfile -ExecutionPolicy Bypass -File .\install-windows.ps1`. Skript aktualizuje balíčky, pluginy a skin pro `mc`. Skript také zkopíruje colorscripts do složky `~/.config/colorscripts`. Soubory se stejným názvem skript přepíše.
 4. Skript zobrazí otázky pro nasazení souborů `zshrc` a `starship.toml`.
    - Pokud chcete novou verzi konfigurace, zadejte `y`. Skript nejdříve vytvoří zálohu stávajícího souboru.
    - Pokud chcete stávající konfiguraci zachovat, zadejte `N`.
@@ -326,6 +394,8 @@ Poznámka: Funkce `theme` mění řádek `palette` v souboru `~/.config/starship
 |---|---|---|
 | Skript zobrazí chybu `$'\r': command not found`. | Soubory mají konce řádků z Windows. | Ve složce repozitáře spusťte `sed -i 's/\r$//' *.sh zshrc starship.toml`. |
 | Shell zobrazí zprávu `Oh My Zsh není nainstalovaný`. | Instalace Oh My Zsh neproběhla. | Spusťte instalační skript znovu. |
+| PowerShell při startu zobrazí chybu „running scripts is disabled on this system“. | Zásady spouštění nepovolují profil. | Spusťte `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. |
+| PowerShell zobrazí v promptu nebo v profilu rozbitou diakritiku. | Soubor profilu nemá kódování UTF-8 s BOM. | Nasaďte soubor `powershell-profile.ps1` z repozitáře znovu. Při úpravě v editoru uložte soubor jako UTF-8 s BOM. |
 | Prompt zobrazí čtverce místo symbolů. | Terminál nepoužívá kódování UTF-8 nebo písmo neobsahuje symboly. | Zkontrolujte výstup příkazu `locale`. Hodnota `LANG` musí obsahovat `UTF-8`. Nastavte v terminálu jiné písmo. |
 | Zkratka Alt-C na macOS zapíše znak `ç`. | Klávesa Option nefunguje jako klávesa Meta. | Proveďte krok 12 v části „Instalace na macOS“. |
 | Příkaz `tailscale` na macOS nefunguje. | CLI Tailscale není v `PATH`. | V aplikaci Tailscale použijte volbu „Install CLI“. Konfigurace také obsahuje záložní alias pro aplikaci ve složce `/Applications`. |
@@ -365,6 +435,7 @@ Instalační skripty stahují další software z jeho původních zdrojů:
 - [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions)
 - [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting)
 - [Catppuccin pro Midnight Commander](https://github.com/catppuccin/mc)
-- balíčky ze správce balíčků Homebrew a pacman
+- [PSReadLine](https://github.com/PowerShell/PSReadLine) a [PSFzf](https://github.com/kelleyma49/PSFzf) z PowerShell Gallery
+- balíčky ze správců balíčků Homebrew, pacman a winget
 
 Tento repozitář neobsahuje kopii tohoto softwaru. Pro tento software platí licence v jeho repozitáři nebo balíčku.
