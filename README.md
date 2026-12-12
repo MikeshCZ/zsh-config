@@ -206,6 +206,22 @@ Instalační skript nainstaluje také Midnight Commander pro Windows ([mcwin32](
 
 Poznámka: Skript nastaví zásady spouštění (ExecutionPolicy) na `RemoteSigned` pro aktuálního uživatele. Bez tohoto nastavení PowerShell profil nenačte.
 
+### Povolte spouštění skriptů
+
+Ve výchozím stavu Windows nepovoluje spouštění skriptů PowerShellu. Pokud PowerShell zobrazí chybu `... cannot be loaded because running scripts is disabled on this system` (nebo `... nelze načíst, protože spouštění skriptů je v tomto systému zakázáno`), povolte spouštění skriptů:
+
+1. Otevřete Windows PowerShell. Práva administrátora nejsou nutná.
+2. Zadejte příkaz:
+   ```powershell
+   Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+   ```
+3. Pokud PowerShell zobrazí otázku na změnu zásad, zadejte `Y` a stiskněte Enter.
+4. Zavřete okno a otevřete nové okno Windows PowerShellu.
+
+Instalační skript tento příkaz provede automaticky. Příkaz zadejte ručně, když skript zobrazí varování `ExecutionPolicy nejde změnit`, nebo když se při startu PowerShellu zobrazí výše uvedená chyba pro soubor profilu.
+
+Poznámka: Pokud zásady spouštění nastavuje skupinová politika (počítač ve firemní doméně), příkaz nastavení nezmění. Kontaktujte správce.
+
 Poznámka: Skript nainstaluje novější modul PSReadLine. Windows PowerShell 5.1 obsahuje verzi 2.0. Tato verze nezobrazuje návrhy z historie. Nová verze se načte až v novém okně.
 
 ### Zkontrolujte instalaci

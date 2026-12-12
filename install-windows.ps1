@@ -92,13 +92,18 @@ if (-not (Get-Command mc -ErrorAction SilentlyContinue)) {
 }
 
 # ── Execution policy (bez ní PowerShell profil nenačte) ──────────────────────
-$policy = Get-ExecutionPolicy
-if ($policy -in 'Restricted', 'Undefined') {
+# Skript běží s -ExecutionPolicy Bypass, takže Get-ExecutionPolicy vrátí Bypass
+# (rozsah Process). Pro nová okna rozhoduje první definovaný rozsah kromě Process.
+$policy = Get-ExecutionPolicy -List |
+    Where-Object { $_.Scope -ne 'Process' -and $_.ExecutionPolicy -ne 'Undefined' } |
+    Select-Object -First 1 -ExpandProperty ExecutionPolicy
+if (-not $policy -or $policy -in 'Restricted', 'AllSigned') {
     Info 'Nastavuji ExecutionPolicy RemoteSigned pro aktuálního uživatele'
     try {
         Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
     } catch {
         Warn "ExecutionPolicy nejde změnit (pravděpodobně skupinová politika): $($_.Exception.Message)"
+        Warn '  Ručně: Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned'
     }
 }
 
