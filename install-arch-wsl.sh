@@ -128,5 +128,32 @@ if [[ $(readlink -f "$CURRENT_SHELL") != "$(readlink -f "$ZSH_BIN")" ]]; then
   chsh -s "$ZSH_BIN" || warn "chsh selhal – spusť ručně: chsh -s $ZSH_BIN"
 fi
 
+# ── NvChad (volitelně) ───────────────────────────────────────────────────────
+# Starter konfigurace z https://github.com/NvChad/starter.
+# Stávající konfigurace a data nvim se přesunou do záloh *.bak.<datum>,
+# aby se staré pluginy nemíchaly s novými.
+install_nvchad() {
+  local answer stamp dir
+  local nvim_config="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
+  read -r -p "Nainstalovat NvChad (konfigurace pro Neovim)? [y/N] " answer
+  [[ $answer =~ ^[yYaA]$ ]] || return 0
+  stamp="$(date +%Y%m%d-%H%M%S)"
+  for dir in "$nvim_config" \
+             "${XDG_DATA_HOME:-$HOME/.local/share}/nvim" \
+             "${XDG_STATE_HOME:-$HOME/.local/state}/nvim"; do
+    if [[ -e $dir ]]; then
+      mv "$dir" "$dir.bak.$stamp"
+      info "Záloha: $dir.bak.$stamp"
+    fi
+  done
+  info "Klonuji NvChad starter do $nvim_config"
+  git clone -c core.autocrlf=false -c core.eol=lf --depth 1 --quiet https://github.com/NvChad/starter "$nvim_config"
+  # Starter je základ vlastní konfigurace – historie repozitáře není potřeba
+  rm -rf "$nvim_config/.git"
+  info "Spouštím nvim – první start stáhne pluginy. Ukončení: :q"
+  nvim || true
+}
+install_nvchad
+
 info "Hotovo. Otevři nové okno terminálu nebo spusť: exec zsh"
 warn "Pro open/pbcopy ve WSL je potřeba zapnutý Windows interop (výchozí stav)."

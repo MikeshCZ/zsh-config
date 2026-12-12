@@ -29,6 +29,7 @@ Tento repozitář obsahuje konfiguraci shellu zsh pro macOS a Arch Linux (WSL), 
 - Náhodný barevný obrázek při startu shellu (funkce `colorscript`).
 - Režim vi pro příkazový řádek.
 - Neovim jako výchozí editor.
+- Volitelně konfiguraci [NvChad](https://github.com/NvChad/starter) pro Neovim. Na konci instalace skript zobrazí otázku `Nainstalovat NvChad (konfigurace pro Neovim)? [y/N]`. Pokud zadáte `y`, skript přesune stávající konfiguraci a data Neovimu do zálohy `*.bak.<datum>`, stáhne NvChad a spustí `nvim`. První start stáhne pluginy. Konfigurace je na macOS a Linuxu ve složce `~/.config/nvim`, na Windows ve složce `%LOCALAPPDATA%\nvim`.
 - Zsh jako výchozí shell.
 
 ## Požadavky

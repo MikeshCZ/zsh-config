@@ -204,5 +204,39 @@ function Deploy-File([string]$Source, [string]$Destination) {
 Deploy-File (Join-Path $RepoDir 'powershell-profile.ps1') $PROFILE
 Deploy-File (Join-Path $RepoDir 'starship.toml') (Join-Path $HOME '.config\starship.toml')
 
+# ── NvChad (volitelně) ───────────────────────────────────────────────────────
+# Starter konfigurace z https://github.com/NvChad/starter.
+# Neovim na Windows čte konfiguraci z %LOCALAPPDATA%\nvim a data ukládá do %LOCALAPPDATA%\nvim-data.
+# Stávající složky se přesunou do záloh *.bak.<datum>, aby se staré pluginy nemíchaly s novými.
+$answer = Read-Host 'Nainstalovat NvChad (konfigurace pro Neovim)? [y/N]'
+if ($answer -match '^[yYaA]$') {
+    if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+        Warn 'git není v PATH – NvChad se nenainstaloval. Spusťte skript znovu v novém okně.'
+    } else {
+        $nvimConfig = Join-Path $env:LOCALAPPDATA 'nvim'
+        $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+        foreach ($dir in $nvimConfig, (Join-Path $env:LOCALAPPDATA 'nvim-data')) {
+            if (Test-Path $dir) {
+                Move-Item $dir "$dir.bak.$stamp"
+                Info "Záloha: $dir.bak.$stamp"
+            }
+        }
+        Info "Klonuji NvChad starter do $nvimConfig"
+        git clone --depth 1 --quiet https://github.com/NvChad/starter $nvimConfig
+        if ($LASTEXITCODE -ne 0) {
+            Warn "Klonování NvChad selhalo (kód $LASTEXITCODE)"
+        } else {
+            # Starter je základ vlastní konfigurace – historie repozitáře není potřeba
+            Remove-Item (Join-Path $nvimConfig '.git') -Recurse -Force
+            if (Get-Command nvim -ErrorAction SilentlyContinue) {
+                Info 'Spouštím nvim – první start stáhne pluginy. Ukončení: :q'
+                nvim
+            } else {
+                Warn 'nvim není v PATH – spusťte ho ručně v novém okně.'
+            }
+        }
+    }
+}
+
 Info 'Hotovo. Zavřete okno a otevřete nové okno Windows PowerShellu.'
 Warn 'Symboly větve a baterie v promptu vyžadují v terminálu písmo Nerd Font.'
