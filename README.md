@@ -24,7 +24,7 @@ Tento repozitář obsahuje konfiguraci shellu zsh pro macOS a Arch Linux (WSL), 
 - Shell zsh s frameworkem Oh My Zsh.
 - Prompt Starship.
 - Pluginy `zsh-autosuggestions` a `zsh-syntax-highlighting`.
-- Nástroje `fzf`, `zoxide`, `eza`, `bat`, `fd`, `ripgrep` a `neovim`.
+- Nástroje `fzf`, `zoxide`, `eza`, `bat`, `fd`, `ripgrep`, `neovim` a `lazygit`.
 - Správce souborů Midnight Commander (`mc`) se skinem Catppuccin. Skin používá barvy schématu terminálu.
 - Náhodný barevný obrázek při startu shellu (funkce `colorscript`).
 - Režim vi pro příkazový řádek.

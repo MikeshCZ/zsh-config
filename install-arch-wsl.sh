@@ -23,7 +23,7 @@ fi
 PACKAGES=(
   zsh git curl
   starship fzf zoxide eza bat fd ripgrep
-  neovim mc
+  neovim mc lazygit
 )
 
 info "Aktualizace systému a instalace balíčků"

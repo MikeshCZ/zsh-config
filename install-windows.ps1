@@ -34,6 +34,7 @@ $Packages = @(
     'BurntSushi.ripgrep.MSVC'
     'Neovim.Neovim'
     'GNU.MidnightCommander'
+    'JesseDuffield.lazygit'
 )
 
 foreach ($id in $Packages) {
