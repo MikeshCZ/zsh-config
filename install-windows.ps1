@@ -35,6 +35,7 @@ $Packages = @(
     'Neovim.Neovim'
     'GNU.MidnightCommander'
     'JesseDuffield.lazygit'
+    'gerardog.gsudo'          # sudo pro PowerShell, v profilu alias sudo
 )
 
 foreach ($id in $Packages) {

@@ -83,7 +83,14 @@ if (Get-Command eza -ErrorAction SilentlyContinue) {
 
 Set-Alias -Name vim -Value nvim
 Set-Alias -Name vi  -Value nvim
+Set-Alias -Name lg  -Value lazygit
 function psconfig { nvim $PROFILE }
+
+# gsudo: sudo <příkaz> spustí příkaz jako správce, sudo !! zopakuje poslední příkaz.
+# Alias má přednost před vestavěným sudo.exe z Windows 11.
+if (Get-Command gsudo -ErrorAction SilentlyContinue) {
+    Set-Alias -Name sudo -Value gsudo
+}
 
 # Midnight Commander (mcwin32): alias, pokud instalátor nepřidal mc do PATH
 if (-not (Get-Command mc -ErrorAction SilentlyContinue)) {

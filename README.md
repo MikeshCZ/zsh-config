@@ -181,6 +181,8 @@ Profil pro Windows PowerShell 5.1 nastaví prompt Starship se stejnou konfigurac
 
 Instalační skript nainstaluje také Midnight Commander pro Windows ([mcwin32](https://github.com/adamyg/mcwin32)) se skinem Catppuccin.
 
+Instalační skript nainstaluje také [gsudo](https://github.com/gerardog/gsudo). Profil nastaví alias `sudo` pro `gsudo`. Příkaz `sudo <příkaz>` spustí příkaz s právy administrátora, například `sudo winget upgrade --all`. Příkaz `sudo !!` spustí znovu poslední příkaz s právy administrátora.
+
 ### Nainstalujte prostředí
 
 1. Otevřete Windows PowerShell. Nepoužívejte PowerShell 7 (`pwsh`).
