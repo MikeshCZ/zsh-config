@@ -75,10 +75,10 @@ if ((Get-Command fzf -ErrorAction SilentlyContinue) -and (Get-Module -ListAvaila
 # ls a cat zůstávají příkazy PowerShellu (vracejí objekty pro roury).
 # Pro výpis přes eza použijte l / ll / la / lt, pro zvýraznění souborů bat.
 if (Get-Command eza -ErrorAction SilentlyContinue) {
-    function l  { eza -l  --group-directories-first --time-style=long-iso @args }
-    function ll { eza -l  --git --group-directories-first --time-style=long-iso @args }
-    function la { eza -la --git --group-directories-first --time-style=long-iso @args }
-    function lt { eza --tree --level=2 --group-directories-first @args }
+    function l  { eza -l  --icons=auto --group-directories-first --time-style=long-iso @args }
+    function ll { eza -l  --icons=auto --git --group-directories-first --time-style=long-iso @args }
+    function la { eza -la --icons=auto --git --group-directories-first --time-style=long-iso @args }
+    function lt { eza --tree --icons=auto --level=2 --group-directories-first @args }
 }
 
 Set-Alias -Name vim -Value nvim

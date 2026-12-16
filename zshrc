@@ -146,11 +146,11 @@ add-zle-hook-widget zle-line-init     _vi_cursor
 (( $+commands[fdfind] && ! $+commands[fd] ))  && alias fd=fdfind
 
 if (( $+commands[eza] )); then
-  alias ls='eza --group-directories-first'
-  alias l='eza -l --group-directories-first --time-style=long-iso'
-  alias ll='eza -l --git --group-directories-first --time-style=long-iso'
-  alias la='eza -la --git --group-directories-first --time-style=long-iso'
-  alias lt='eza --tree --level=2 --group-directories-first'
+  alias ls='eza --icons=auto --group-directories-first'
+  alias l='eza -l --icons=auto --group-directories-first --time-style=long-iso'
+  alias ll='eza -l --icons=auto --git --group-directories-first --time-style=long-iso'
+  alias la='eza -la --icons=auto --git --group-directories-first --time-style=long-iso'
+  alias lt='eza --tree --icons=auto --level=2 --group-directories-first'
 fi
 
 if (( $+commands[bat] || $+commands[batcat] )); then
