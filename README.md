@@ -30,7 +30,11 @@ Tento repozitář obsahuje konfiguraci shellu zsh pro macOS a Arch Linux (WSL), 
 - Náhodný barevný obrázek při startu shellu (funkce `colorscript`).
 - Režim vi pro příkazový řádek.
 - Neovim jako výchozí editor.
-- Volitelně konfiguraci [NvChad](https://github.com/NvChad/starter) pro Neovim. Na konci instalace skript zobrazí otázku `Nainstalovat NvChad (konfigurace pro Neovim)? [y/N]`. Pokud zadáte `y`, skript přesune stávající konfiguraci a data Neovimu do zálohy `*.bak.<datum>`, stáhne NvChad a spustí `nvim`. První start stáhne pluginy. Konfigurace je na macOS a Linuxu ve složce `~/.config/nvim`, na Windows ve složce `%LOCALAPPDATA%\nvim`.
+- Volitelně konfiguraci pro Neovim. Skript se na ni zeptá na konci instalace:
+  1. `Nainstalovat Omarchy LazyVim (konfigurace pro Neovim)? [y/N]` – [LazyVim](https://www.lazyvim.org/) s úpravami z distribuce [Omarchy](https://github.com/omacom/omarchy-pkgs/tree/master/pkgbuilds/omarchy-nvim) a schématem Catppuccin Macchiato. Schéma změníte v souboru `lua/plugins/theme.lua`. Skript také nainstaluje `tree-sitter` CLI a kompilátor C, pokud chybí.
+  2. `Nainstalovat NvChad (konfigurace pro Neovim)? [y/N]` – [NvChad](https://github.com/NvChad/starter). Tato otázka se zobrazí jen tehdy, když se Omarchy LazyVim nenainstaloval.
+
+  Pokud zadáte `y`, skript přesune stávající konfiguraci a data Neovimu do zálohy `*.bak.<datum>`, stáhne vybranou konfiguraci a spustí `nvim`. První start stáhne pluginy. Konfigurace je na macOS a Linuxu ve složce `~/.config/nvim`, na Windows ve složce `%LOCALAPPDATA%\nvim`.
 - Zsh jako výchozí shell.
 
 ## Požadavky
@@ -329,7 +333,7 @@ Poznámka: Obrázek `unowns` potřebuje `python3`. Obrázek `fetch-master-6000` 
 
 ## Barevné schéma Catppuccin
 
-Konfigurace obsahuje barvy Catppuccin ve čtyřech variantách: Latte (světlá), Frappé, Macchiato a Mocha. Výchozí varianta je Frappé.
+Konfigurace obsahuje barvy Catppuccin ve čtyřech variantách: Latte (světlá), Frappé, Macchiato a Mocha. Výchozí varianta je Macchiato.
 
 Barvy se nastavují na dvou místech:
 
@@ -363,8 +367,8 @@ Funkce `theme` přijme hodnoty `latte`, `frappe`, `macchiato` a `mocha`. Funkce 
 8. Uložte soubor `settings.json`.
 9. Otevřete nastavení (Ctrl+,).
 10. Vyberte Profily > Arch Linux > Vzhled > Barevné schéma.
-11. Vyberte schéma, například „Catppuccin Frappe“. Pokud chcete schéma pro všechny profily, nastavte ho v části Výchozí.
-12. Volitelně vyberte Vzhled > Motiv > „Catppuccin Frappe“.
+11. Vyberte schéma, například „Catppuccin Macchiato“. Pokud chcete schéma pro všechny profily, nastavte ho v části Výchozí.
+12. Volitelně vyberte Vzhled > Motiv > „Catppuccin Macchiato“.
 13. Uložte nastavení.
 
 ### Nastavte schéma na macOS
@@ -380,7 +384,7 @@ Instalační skript vytvoří na všech systémech čtyři skiny s pevnými barv
 
 Na macOS a Arch Linuxu skript nainstaluje také skin `catppuccin` a nastaví ho jako výchozí. Tento skin používá barvy schématu terminálu. Pokud terminál nemá schéma Catppuccin, skin zobrazí jiné barvy. V tom případě vyberte skin s pevnými barvami. Skiny s pevnými barvami potřebují terminál s podporou truecolor a proměnnou `COLORTERM=truecolor`. Pro Windows Terminal ji nastaví soubor `zshrc`.
 
-Na Windows `mc` nepoužívá barvy schématu terminálu, proto tam skin `catppuccin` není. Skript nastaví variantu podle prvního schématu Catppuccin v nastavení Windows Terminalu. Pokud ho nenajde, nastaví `catppuccin-frappe`. Když změníte schéma terminálu, změňte také skin. Funkce `mc` v profilu PowerShellu nastaví správné pozadí příkazového řádku. Bez profilu má příkazový řádek v `mc` černé pozadí.
+Na Windows `mc` nepoužívá barvy schématu terminálu, proto tam skin `catppuccin` není. Skript nastaví variantu podle prvního schématu Catppuccin v nastavení Windows Terminalu. Pokud ho nenajde, nastaví `catppuccin-macchiato`. Když změníte schéma terminálu, změňte také skin. Funkce `mc` v profilu PowerShellu nastaví správné pozadí příkazového řádku. Bez profilu má příkazový řádek v `mc` černé pozadí.
 
 Pokud chcete skin nastavit ručně, proveďte tyto kroky:
 

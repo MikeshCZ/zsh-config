@@ -38,20 +38,25 @@ $Packages = @(
     'gerardog.gsudo'          # sudo pro PowerShell, v profilu alias sudo
 )
 
-foreach ($id in $Packages) {
-    winget list --id $id --exact --accept-source-agreements *> $null
+function Install-WingetPackage([string]$Id) {
+    winget list --id $Id --exact --accept-source-agreements *> $null
     if ($LASTEXITCODE -eq 0) {
-        Info "$id už je nainstalovaný"
-        continue
+        Info "$Id už je nainstalovaný"
+        return
     }
-    Info "Instaluji $id"
-    winget install --id $id --exact --silent --accept-source-agreements --accept-package-agreements
-    if ($LASTEXITCODE -ne 0) { Warn "Instalace $id selhala (kód $LASTEXITCODE)" }
+    Info "Instaluji $Id"
+    winget install --id $Id --exact --silent --accept-source-agreements --accept-package-agreements
+    if ($LASTEXITCODE -ne 0) { Warn "Instalace $Id selhala (kód $LASTEXITCODE)" }
 }
 
 # Nové programy jsou v PATH až v novém okně – obnovit PATH pro tento běh
-$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' +
-            [Environment]::GetEnvironmentVariable('Path', 'User')
+function Update-SessionPath {
+    $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' +
+                [Environment]::GetEnvironmentVariable('Path', 'User')
+}
+
+foreach ($id in $Packages) { Install-WingetPackage $id }
+Update-SessionPath
 
 # ── Midnight Commander do PATH ───────────────────────────────────────────────
 # Instalátor mcwin32 nepřidává mc.exe do PATH. Skript najde složku s mc.exe
@@ -188,8 +193,8 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
             [IO.File]::WriteAllLines((Join-Path $mcSkins $skinFile), [string[]]$skinLinesOut, $utf8)
         }
 
-        # Varianta podle schématu ve Windows Terminalu, jinak Frappé
-        $mcSkin = 'catppuccin-frappe'
+        # Varianta podle schématu ve Windows Terminalu, jinak Macchiato
+        $mcSkin = 'catppuccin-macchiato'
         $wtSettings = Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json'
         if ((Test-Path $wtSettings) -and
             [IO.File]::ReadAllText($wtSettings, $utf8) -match '"colorScheme"\s*:\s*"Catppuccin (Latte|Frappe|Macchiato|Mocha)"') {
@@ -245,35 +250,114 @@ function Deploy-File([string]$Source, [string]$Destination) {
 Deploy-File (Join-Path $RepoDir 'powershell-profile.ps1') $PROFILE
 Deploy-File (Join-Path $RepoDir 'starship.toml') (Join-Path $HOME '.config\starship.toml')
 
-# ── NvChad (volitelně) ───────────────────────────────────────────────────────
-# Starter konfigurace z https://github.com/NvChad/starter.
+# ── Konfigurace Neovimu (volitelně) ──────────────────────────────────────────
+# Skript nabídne Omarchy LazyVim. Pokud ho odmítnete (nebo se nestáhne), nabídne NvChad.
 # Neovim na Windows čte konfiguraci z %LOCALAPPDATA%\nvim a data ukládá do %LOCALAPPDATA%\nvim-data.
 # Stávající složky se přesunou do záloh *.bak.<datum>, aby se staré pluginy nemíchaly s novými.
-$answer = Read-Host 'Nainstalovat NvChad (konfigurace pro Neovim)? [y/N]'
+$nvimConfig = Join-Path $env:LOCALAPPDATA 'nvim'
+
+function Backup-Nvim {
+    $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+    foreach ($dir in $nvimConfig, (Join-Path $env:LOCALAPPDATA 'nvim-data')) {
+        if (Test-Path $dir) {
+            Move-Item $dir "$dir.bak.$stamp"
+            Info "Záloha: $dir.bak.$stamp"
+        }
+    }
+}
+
+function Start-Nvim {
+    if (Get-Command nvim -ErrorAction SilentlyContinue) {
+        Info 'Spouštím nvim – první start stáhne pluginy. Ukončení: :q'
+        nvim
+    } else {
+        Warn 'nvim není v PATH – spusťte ho ručně v novém okně.'
+    }
+}
+
+# LazyVim starter + úpravy z balíčku omarchy-nvim (https://github.com/omacom/omarchy-pkgs).
+# Vynechává omarchy-theme-hotreload.lua: závisí na systému motivů Omarchy.
+function Get-OmarchyLazyVim([string]$Destination) {
+    $base = 'https://raw.githubusercontent.com/omacom/omarchy-pkgs/master/pkgbuilds/omarchy-nvim'
+    git clone -c core.autocrlf=false -c core.eol=lf --depth 1 --quiet https://github.com/LazyVim/starter $Destination
+    if ($LASTEXITCODE -ne 0) { throw "git clone skončil s kódem $LASTEXITCODE" }
+    # Starter je základ vlastní konfigurace – historie repozitáře není potřeba
+    Remove-Item (Join-Path $Destination '.git') -Recurse -Force
+
+    $files = @(
+        'lazyvim.json'
+        'lua\config\options.lua'
+        'lua\config\remote_clipboard.lua'
+        'lua\plugins\all-themes.lua'
+        'lua\plugins\disable-news-alert.lua'
+        'lua\plugins\lualine-transparent.lua'
+        'lua\plugins\snacks-animated-scrolling-off.lua'
+        'plugin\after\transparency.lua'
+    )
+    foreach ($file in $files) {
+        $target = Join-Path $Destination $file
+        New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
+        Invoke-WebRequest "$base/$(Split-Path $file -Leaf)" -OutFile $target -UseBasicParsing
+    }
+
+    # V Omarchy je theme.lua odkaz na aktuální motiv systému, tady pevné schéma
+    $theme = @(
+        '-- Barevné schéma. Náhled ostatních: Space U C'
+        'return {'
+        '  { "LazyVim/LazyVim", opts = { colorscheme = "catppuccin-macchiato" } },'
+        '}'
+    ) -join "`n"
+    [IO.File]::WriteAllText((Join-Path $Destination 'lua\plugins\theme.lua'), "$theme`n", [Text.UTF8Encoding]::new($false))
+}
+
+$omarchyInstalled = $false
+$answer = Read-Host 'Nainstalovat Omarchy LazyVim (konfigurace pro Neovim)? [y/N]'
 if ($answer -match '^[yYaA]$') {
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-        Warn 'git není v PATH – NvChad se nenainstaloval. Spusťte skript znovu v novém okně.'
+        Warn 'git není v PATH – Omarchy LazyVim se nenainstaloval. Spusťte skript znovu v novém okně.'
     } else {
-        $nvimConfig = Join-Path $env:LOCALAPPDATA 'nvim'
-        $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-        foreach ($dir in $nvimConfig, (Join-Path $env:LOCALAPPDATA 'nvim-data')) {
-            if (Test-Path $dir) {
-                Move-Item $dir "$dir.bak.$stamp"
-                Info "Záloha: $dir.bak.$stamp"
-            }
+        # nvim-treesitter překládá parsery: potřebuje kompilátor C a tree-sitter CLI
+        if (-not (Get-Command tree-sitter -ErrorAction SilentlyContinue)) {
+            Install-WingetPackage 'tree-sitter.tree-sitter-cli'
         }
-        Info "Klonuji NvChad starter do $nvimConfig"
-        git clone --depth 1 --quiet https://github.com/NvChad/starter $nvimConfig
-        if ($LASTEXITCODE -ne 0) {
-            Warn "Klonování NvChad selhalo (kód $LASTEXITCODE)"
+        if (-not (Get-Command gcc, cl -ErrorAction SilentlyContinue)) {
+            Install-WingetPackage 'BrechtSanders.WinLibs.POSIX.UCRT'
+        }
+        Update-SessionPath
+
+        # Nejdřív stáhnout vedle, aby při chybě zůstala stávající konfigurace na místě
+        $staging = "$nvimConfig.new"
+        if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
+        Info 'Stahuji LazyVim starter a úpravy z Omarchy'
+        try {
+            Get-OmarchyLazyVim $staging
+            Backup-Nvim
+            Move-Item $staging $nvimConfig
+            $omarchyInstalled = $true
+        } catch {
+            Warn "Instalace Omarchy LazyVim selhala: $($_.Exception.Message)"
+            if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
+        }
+        if ($omarchyInstalled) { Start-Nvim }
+    }
+}
+
+# Starter konfigurace z https://github.com/NvChad/starter
+if (-not $omarchyInstalled) {
+    $answer = Read-Host 'Nainstalovat NvChad (konfigurace pro Neovim)? [y/N]'
+    if ($answer -match '^[yYaA]$') {
+        if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+            Warn 'git není v PATH – NvChad se nenainstaloval. Spusťte skript znovu v novém okně.'
         } else {
-            # Starter je základ vlastní konfigurace – historie repozitáře není potřeba
-            Remove-Item (Join-Path $nvimConfig '.git') -Recurse -Force
-            if (Get-Command nvim -ErrorAction SilentlyContinue) {
-                Info 'Spouštím nvim – první start stáhne pluginy. Ukončení: :q'
-                nvim
+            Backup-Nvim
+            Info "Klonuji NvChad starter do $nvimConfig"
+            git clone --depth 1 --quiet https://github.com/NvChad/starter $nvimConfig
+            if ($LASTEXITCODE -ne 0) {
+                Warn "Klonování NvChad selhalo (kód $LASTEXITCODE)"
             } else {
-                Warn 'nvim není v PATH – spusťte ho ručně v novém okně.'
+                # Starter je základ vlastní konfigurace – historie repozitáře není potřeba
+                Remove-Item (Join-Path $nvimConfig '.git') -Recurse -Force
+                Start-Nvim
             }
         }
     }

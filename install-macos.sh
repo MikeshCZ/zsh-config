@@ -137,32 +137,94 @@ if [[ $CURRENT_SHELL != */zsh ]]; then
   chsh -s /bin/zsh
 fi
 
-# ── NvChad (volitelně) ───────────────────────────────────────────────────────
-# Starter konfigurace z https://github.com/NvChad/starter.
+# ── Konfigurace Neovimu (volitelně) ──────────────────────────────────────────
+# Skript nabídne Omarchy LazyVim. Pokud ho odmítneš (nebo se nestáhne), nabídne NvChad.
 # Stávající konfigurace a data nvim se přesunou do záloh *.bak.<datum>,
 # aby se staré pluginy nemíchaly s novými.
-install_nvchad() {
-  local answer stamp dir
-  local nvim_config="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
-  read -r -p "Nainstalovat NvChad (konfigurace pro Neovim)? [y/N] " answer
-  [[ $answer =~ ^[yYaA]$ ]] || return 0
+NVIM_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
+
+backup_nvim() {
+  local stamp dir
   stamp="$(date +%Y%m%d-%H%M%S)"
-  for dir in "$nvim_config" \
+  for dir in "$NVIM_CONFIG" \
              "${XDG_DATA_HOME:-$HOME/.local/share}/nvim" \
              "${XDG_STATE_HOME:-$HOME/.local/state}/nvim"; do
     if [[ -e $dir ]]; then
-      mv "$dir" "$dir.bak.$stamp"
+      mv "$dir" "$dir.bak.$stamp" || return 1
       info "Záloha: $dir.bak.$stamp"
     fi
   done
-  info "Klonuji NvChad starter do $nvim_config"
-  git clone -c core.autocrlf=false -c core.eol=lf --depth 1 --quiet https://github.com/NvChad/starter "$nvim_config"
+}
+
+# LazyVim starter + úpravy z balíčku omarchy-nvim (https://github.com/omacom/omarchy-pkgs).
+# Vynechává omarchy-theme-hotreload.lua: závisí na systému motivů Omarchy.
+# Funkce běží v podmínce, kde "set -e" neplatí, proto jsou kroky spojené přes && a ||.
+fetch_omarchy_lazyvim() {
+  local dest=$1 file
+  local base="https://raw.githubusercontent.com/omacom/omarchy-pkgs/master/pkgbuilds/omarchy-nvim"
+  git clone -c core.autocrlf=false -c core.eol=lf --depth 1 --quiet https://github.com/LazyVim/starter "$dest" || return 1
   # Starter je základ vlastní konfigurace – historie repozitáře není potřeba
-  rm -rf "$nvim_config/.git"
+  rm -rf "$dest/.git"
+  for file in lazyvim.json \
+              lua/config/options.lua \
+              lua/config/remote_clipboard.lua \
+              lua/plugins/all-themes.lua \
+              lua/plugins/disable-news-alert.lua \
+              lua/plugins/lualine-transparent.lua \
+              lua/plugins/snacks-animated-scrolling-off.lua \
+              plugin/after/transparency.lua; do
+    mkdir -p "$(dirname "$dest/$file")" &&
+      curl -fsSL "$base/$(basename "$file")" -o "$dest/$file" || return 1
+  done
+  # V Omarchy je theme.lua odkaz na aktuální motiv systému, tady pevné schéma
+  cat > "$dest/lua/plugins/theme.lua" <<'EOF'
+-- Barevné schéma. Náhled ostatních: Space U C
+return {
+  { "LazyVim/LazyVim", opts = { colorscheme = "catppuccin-macchiato" } },
+}
+EOF
+}
+
+# Vrací 0, když se konfigurace nainstalovala
+install_omarchy_lazyvim() {
+  local answer tmp
+  read -r -p "Nainstalovat Omarchy LazyVim (konfigurace pro Neovim)? [y/N] " answer
+  [[ $answer =~ ^[yYaA]$ ]] || return 1
+  # nvim-treesitter překládá parsery: kompilátor C je v Xcode CLT, chybí jen tree-sitter CLI
+  brew install tree-sitter-cli ||
+    warn "Instalace tree-sitter-cli selhala – zvýraznění syntaxe nemusí fungovat."
+  # Nejdřív stáhnout vedle, aby při chybě zůstala stávající konfigurace na místě
+  info "Stahuji LazyVim starter a úpravy z Omarchy"
+  tmp="$(mktemp -d)" || return 1
+  if ! fetch_omarchy_lazyvim "$tmp/nvim"; then
+    rm -rf "$tmp"
+    warn "Stažení Omarchy LazyVim selhalo – stávající konfigurace zůstala beze změny."
+    return 1
+  fi
+  backup_nvim && mkdir -p "$(dirname "$NVIM_CONFIG")" && mv "$tmp/nvim" "$NVIM_CONFIG" || {
+    warn "Nasazení do $NVIM_CONFIG selhalo. Stažená konfigurace zůstala v $tmp/nvim"
+    return 1
+  }
+  rmdir "$tmp"
   info "Spouštím nvim – první start stáhne pluginy. Ukončení: :q"
   nvim || true
 }
-install_nvchad
+
+# Starter konfigurace z https://github.com/NvChad/starter
+install_nvchad() {
+  local answer
+  read -r -p "Nainstalovat NvChad (konfigurace pro Neovim)? [y/N] " answer
+  [[ $answer =~ ^[yYaA]$ ]] || return 0
+  backup_nvim
+  info "Klonuji NvChad starter do $NVIM_CONFIG"
+  git clone -c core.autocrlf=false -c core.eol=lf --depth 1 --quiet https://github.com/NvChad/starter "$NVIM_CONFIG"
+  # Starter je základ vlastní konfigurace – historie repozitáře není potřeba
+  rm -rf "$NVIM_CONFIG/.git"
+  info "Spouštím nvim – první start stáhne pluginy. Ukončení: :q"
+  nvim || true
+}
+
+install_omarchy_lazyvim || install_nvchad
 
 info "Hotovo. Otevři nové okno terminálu nebo spusť: exec zsh"
 warn "Pro Alt-C (fzf) zapni v terminálu 'Use Option as Meta key'."

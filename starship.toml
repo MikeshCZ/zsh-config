@@ -4,7 +4,7 @@
 add_newline = true           # prázdný řádek před promptem
 command_timeout = 1000
 # Možnosti: catppuccin_latte | catppuccin_frappe | catppuccin_macchiato | catppuccin_mocha
-palette = "catppuccin_frappe"
+palette = "catppuccin_macchiato"
 
 # Řádek 1: inverzní pás – cesta (modrá) ▓▒░ přechod do pásu surface0 s gitem,
 #          vpravo chybový kód / délka běhu / úlohy, ░▒▓ přechod do času a baterie (levandulová)
