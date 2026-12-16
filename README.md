@@ -12,7 +12,8 @@ Tento repozitář obsahuje konfiguraci shellu zsh pro macOS a Arch Linux (WSL), 
 | `install-arch-wsl.sh` | Instalační skript pro Arch Linux ve WSL. Skript používá pacman. |
 | `install-windows.ps1` | Instalační skript pro Windows PowerShell 5.1. Skript používá winget. |
 | `powershell-profile.ps1` | Profil Windows PowerShellu. Cílové umístění je `$PROFILE`. |
-| `windows-terminal-catppuccin.json` | Barevná schémata a motivy Catppuccin pro Windows Terminal. |
+| `windows-terminal-catppuccin.json` | Barevná schémata a motivy Catppuccin pro Windows Terminal. Instalační skripty z nich berou barvy skinů pro `mc`. |
+| `mc-skins.awk` | Skript, který na macOS a Arch Linuxu vytvoří skiny Catppuccin pro `mc`. |
 | `colorscripts/` | Skripty s barevnými obrázky a soubor `colorscript.zsh` s funkcí `colorscript`. Cílové umístění je `~/.config/colorscripts`. |
 | `.gitattributes` | Nastavení Gitu. Soubory mají v každém klonu konce řádků LF. |
 | `LICENSE` | Licence tohoto projektu (MIT). |
@@ -25,7 +26,7 @@ Tento repozitář obsahuje konfiguraci shellu zsh pro macOS a Arch Linux (WSL), 
 - Prompt Starship.
 - Pluginy `zsh-autosuggestions` a `zsh-syntax-highlighting`.
 - Nástroje `fzf`, `zoxide`, `eza`, `bat`, `fd`, `ripgrep`, `neovim` a `lazygit`.
-- Správce souborů Midnight Commander (`mc`) se skinem Catppuccin. Skin používá barvy schématu terminálu.
+- Správce souborů Midnight Commander (`mc`) se skinem Catppuccin. Skin používá barvy schématu terminálu. Na Windows má skin pevné barvy.
 - Náhodný barevný obrázek při startu shellu (funkce `colorscript`).
 - Režim vi pro příkazový řádek.
 - Neovim jako výchozí editor.
@@ -375,13 +376,17 @@ Catppuccin má oficiální schémata pro terminály na macOS. Postup instalace j
 
 ### Midnight Commander
 
-Instalační skript nainstaluje skin Catppuccin a nastaví ho jako výchozí. Skin používá barvy schématu terminálu. Pokud terminál nemá schéma Catppuccin, skin zobrazí jiné barvy.
+Instalační skript vytvoří na všech systémech čtyři skiny s pevnými barvami: `catppuccin-latte`, `catppuccin-frappe`, `catppuccin-macchiato` a `catppuccin-mocha`. Variantu, kterou vyberete ručně, skript při další instalaci nezmění.
+
+Na macOS a Arch Linuxu skript nainstaluje také skin `catppuccin` a nastaví ho jako výchozí. Tento skin používá barvy schématu terminálu. Pokud terminál nemá schéma Catppuccin, skin zobrazí jiné barvy. V tom případě vyberte skin s pevnými barvami. Skiny s pevnými barvami potřebují terminál s podporou truecolor a proměnnou `COLORTERM=truecolor`. Pro Windows Terminal ji nastaví soubor `zshrc`.
+
+Na Windows `mc` nepoužívá barvy schématu terminálu, proto tam skin `catppuccin` není. Skript nastaví variantu podle prvního schématu Catppuccin v nastavení Windows Terminalu. Pokud ho nenajde, nastaví `catppuccin-frappe`. Když změníte schéma terminálu, změňte také skin. Funkce `mc` v profilu PowerShellu nastaví správné pozadí příkazového řádku. Bez profilu má příkazový řádek v `mc` černé pozadí.
 
 Pokud chcete skin nastavit ručně, proveďte tyto kroky:
 
 1. Spusťte `mc`.
 2. Stiskněte F9 a vyberte Options > Appearance.
-3. Vyberte skin `catppuccin`.
+3. Vyberte skin `catppuccin-<varianta>`. Na macOS a Arch Linuxu můžete vybrat také skin `catppuccin`.
 4. Stiskněte F9 a vyberte Options > Save setup.
 
 Zdroj barev: https://catppuccin.com/palette

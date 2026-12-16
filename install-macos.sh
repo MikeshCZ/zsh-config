@@ -75,12 +75,20 @@ MC_SHARE="$HOME/.local/share/mc"
 mkdir -p "$MC_SHARE/skins"
 clone_or_update https://github.com/catppuccin/mc "$MC_SHARE/catppuccin-repo"
 ln -sf "$MC_SHARE/catppuccin-repo/catppuccin.ini" "$MC_SHARE/skins/catppuccin.ini"
+# Skin catppuccin používá barvy schématu terminálu. Navíc vytvořit skiny
+# catppuccin-<varianta> s pevnými barvami (latte, frappe, macchiato, mocha).
+awk -v out="$MC_SHARE/skins" -f "$SCRIPT_DIR/mc-skins.awk" \
+  "$SCRIPT_DIR/windows-terminal-catppuccin.json" "$MC_SHARE/catppuccin-repo/catppuccin.ini"
 
-# Nastavení skin=catppuccin v ~/.config/mc/ini (sekce [Midnight-Commander])
+# Nastavení skinu v ~/.config/mc/ini (sekce [Midnight-Commander]).
+# Ručně vybranou variantu catppuccin-<varianta> skript nemění.
+MC_SKIN=catppuccin
 MC_INI="$HOME/.config/mc/ini"
 mkdir -p "$(dirname "$MC_INI")"
 if [[ ! -f $MC_INI ]]; then
   printf '[Midnight-Commander]\nskin=catppuccin\n' > "$MC_INI"
+elif grep -qE '^skin=catppuccin-(latte|frappe|macchiato|mocha)$' "$MC_INI"; then
+  MC_SKIN="$(sed -n 's/^skin=//p' "$MC_INI" | head -n 1)"
 elif grep -q '^skin=' "$MC_INI"; then
   sed -i.bak 's/^skin=.*/skin=catppuccin/' "$MC_INI" && rm -f "$MC_INI.bak"
 elif grep -q '^\[Midnight-Commander\]' "$MC_INI"; then
@@ -89,7 +97,7 @@ skin=catppuccin' "$MC_INI" && rm -f "$MC_INI.bak"
 else
   printf '\n[Midnight-Commander]\nskin=catppuccin\n' >> "$MC_INI"
 fi
-info "mc: skin catppuccin nastaven"
+info "mc: skin $MC_SKIN nastaven"
 
 # ── Konfigurační soubory (jen se souhlasem, se zálohou) ──────────────────────
 deploy() {

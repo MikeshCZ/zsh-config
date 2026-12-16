@@ -137,7 +137,9 @@ if (-not (Get-Module -ListAvailable PSFzf)) {
 # ── Midnight Commander: skin Catppuccin ──────────────────────────────────────
 # mcwin32: skiny v %LOCALAPPDATA%\Midnight Commander\skins, konfigurace v %APPDATA%\Midnight Commander.
 # Repozitář skinu je mimo složku skins, jinak by ho mc nabízel jako další skin.
-# Windows bez režimu pro vývojáře neumí symbolický odkaz, proto se skin kopíruje.
+# mcwin32 nepoužívá schéma Windows Terminalu: názvy barev (blue, magenta, ...) převádí na výchozí
+# paletu konzole Windows. Skript proto vytvoří skiny catppuccin-<varianta> s pevnými barvami #rrggbb.
+# Hodnoty barev bere ze souboru windows-terminal-catppuccin.json.
 if (Get-Command git -ErrorAction SilentlyContinue) {
     $mcData   = Join-Path $env:LOCALAPPDATA 'Midnight Commander'
     $mcConfig = Join-Path $env:APPDATA 'Midnight Commander'
@@ -155,30 +157,68 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
 
     $skinSource = Join-Path $mcRepo 'catppuccin.ini'
     if (Test-Path $skinSource) {
-        Copy-Item $skinSource (Join-Path $mcSkins 'catppuccin.ini') -Force
+        $utf8 = [Text.UTF8Encoding]::new($false)
 
-        # Nastavení skin=catppuccin v souboru ini (sekce [Midnight-Commander])
+        # Název barvy v mc -> klíč ve schématu Windows Terminalu
+        $mcColors = @{
+            black = 'black'; red = 'red'; green = 'green'; brown = 'yellow'
+            blue = 'blue'; magenta = 'purple'; cyan = 'cyan'; lightgray = 'white'
+            gray = 'brightBlack'; brightred = 'brightRed'; brightgreen = 'brightGreen'; yellow = 'brightYellow'
+            brightblue = 'brightBlue'; brightmagenta = 'brightPurple'; brightcyan = 'brightCyan'; white = 'brightWhite'
+            default = 'background'
+        }
+        $schemes   = ([IO.File]::ReadAllText((Join-Path $RepoDir 'windows-terminal-catppuccin.json'), $utf8) | ConvertFrom-Json).schemes
+        $skinLines = [IO.File]::ReadAllLines($skinSource, $utf8)
+        foreach ($scheme in $schemes) {
+            $skinLinesOut = foreach ($line in $skinLines) {
+                if ($line -match '^\s*description\s*=') {
+                    "    description = $($scheme.name)"
+                    '    truecolors = true'
+                } elseif ($line -match '^(\s*[\w-]+\s*=\s*)([^;]*;.*)$') {
+                    # Řádek s barvami: <klíč> = <popředí>;<pozadí>;<atributy>
+                    $key = $Matches[1]
+                    $values = foreach ($value in $Matches[2].Split(';')) {
+                        $name = $value.Trim()
+                        if ($name -and $mcColors.ContainsKey($name)) { $scheme.($mcColors[$name]).ToLower() } else { $name }
+                    }
+                    $key + ($values -join ';')
+                } else { $line }
+            }
+            $skinFile = ($scheme.name -replace ' ', '-').ToLower() + '.ini'
+            [IO.File]::WriteAllLines((Join-Path $mcSkins $skinFile), [string[]]$skinLinesOut, $utf8)
+        }
+
+        # Varianta podle schématu ve Windows Terminalu, jinak Frappé
+        $mcSkin = 'catppuccin-frappe'
+        $wtSettings = Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json'
+        if ((Test-Path $wtSettings) -and
+            [IO.File]::ReadAllText($wtSettings, $utf8) -match '"colorScheme"\s*:\s*"Catppuccin (Latte|Frappe|Macchiato|Mocha)"') {
+            $mcSkin = 'catppuccin-' + $Matches[1].ToLower()
+        }
+
+        # Nastavení skinu v souboru ini (sekce [Midnight-Commander])
         $mcIni = Join-Path $mcConfig 'ini'
-        $utf8  = [Text.UTF8Encoding]::new($false)
         $list  = New-Object 'System.Collections.Generic.List[string]'
         if (Test-Path $mcIni) { $list.AddRange([string[]][IO.File]::ReadAllLines($mcIni, $utf8)) }
 
         $skinIndex = -1
         for ($i = 0; $i -lt $list.Count; $i++) { if ($list[$i] -match '^skin=') { $skinIndex = $i; break } }
         if ($skinIndex -ge 0) {
-            $list[$skinIndex] = 'skin=catppuccin'
+            # Ručně vybranou variantu catppuccin-<varianta> skript nemění
+            if ($list[$skinIndex] -match '^skin=(catppuccin-(latte|frappe|macchiato|mocha))\s*$') { $mcSkin = $Matches[1] }
+            $list[$skinIndex] = "skin=$mcSkin"
         } else {
             $section = $list.IndexOf('[Midnight-Commander]')
             if ($section -ge 0) {
-                $list.Insert($section + 1, 'skin=catppuccin')
+                $list.Insert($section + 1, "skin=$mcSkin")
             } else {
                 if ($list.Count -gt 0) { $list.Add('') }
                 $list.Add('[Midnight-Commander]')
-                $list.Add('skin=catppuccin')
+                $list.Add("skin=$mcSkin")
             }
         }
         [IO.File]::WriteAllLines($mcIni, $list.ToArray(), $utf8)
-        Info 'mc: skin catppuccin nastaven'
+        Info "mc: skin $mcSkin nastaven"
     } else {
         Warn 'Skin Catppuccin pro mc se nepodařilo stáhnout'
     }

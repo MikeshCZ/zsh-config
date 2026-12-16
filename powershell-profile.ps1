@@ -92,12 +92,36 @@ if (Get-Command gsudo -ErrorAction SilentlyContinue) {
     Set-Alias -Name sudo -Value gsudo
 }
 
-# Midnight Commander (mcwin32): alias, pokud instalátor nepřidal mc do PATH
-if (-not (Get-Command mc -ErrorAction SilentlyContinue)) {
+# Midnight Commander (mcwin32). Instalátor nemusí přidat mc do PATH, proto se hledá i ve složce programu.
+$mcExe = @(
+    (Get-Command mc -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
     foreach ($dir in ${env:ProgramFiles(x86)}, $env:ProgramFiles) {
-        if (-not $dir) { continue }
-        $mcExe = Join-Path $dir 'Midnight Commander\mc.exe'
-        if (Test-Path $mcExe) { Set-Alias -Name mc -Value $mcExe; break }
+        if ($dir) { Join-Path $dir 'Midnight Commander\mc.exe' }
+    }
+) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+if ($mcExe) {
+    # mcwin32 kreslí výchozí pozadí a text (příkazový řádek, tipy) barvami 0 a 7 z palety konzole.
+    # Funkce je po dobu běhu mc změní na pozadí a text varianty Catppuccin podle skinu, potom je vrátí.
+    function mc {
+        # varianta = pozadí, text (pro mc); barva 0, barva 7 (schéma terminálu)
+        $palettes = @{
+            latte     = 'ef/f1/f5', '4c/4f/69', '5c/5f/77', 'ac/b0/be'
+            frappe    = '30/34/46', 'c6/d0/f5', '51/57/6d', 'b5/bf/e2'
+            macchiato = '24/27/3a', 'ca/d3/f5', '49/4d/64', 'b8/c0/e0'
+            mocha     = '1e/1e/2e', 'cd/d6/f4', '45/47/5a', 'ba/c2/de'
+        }
+        $ini     = Join-Path $env:APPDATA 'Midnight Commander\ini'
+        $skin    = if (Test-Path $ini) { Select-String -Path $ini -Pattern '^skin=catppuccin-(\w+)' | Select-Object -First 1 }
+        $palette = if ($skin) { $palettes[$skin.Matches[0].Groups[1].Value] }
+        if (-not $palette -or [Console]::IsOutputRedirected) { & $mcExe @args; return }
+
+        $osc = "$([char]27)]4;{0};rgb:{1}$([char]7)"
+        try {
+            [Console]::Write(($osc -f 0, $palette[0]) + ($osc -f 7, $palette[1]))
+            & $mcExe @args
+        } finally {
+            [Console]::Write(($osc -f 0, $palette[2]) + ($osc -f 7, $palette[3]))
+        }
     }
 }
 

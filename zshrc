@@ -29,6 +29,10 @@ case "$OSTYPE" in
   linux*)  [[ -n $WSL_DISTRO_NAME || -e /proc/sys/fs/binfmt_misc/WSLInterop ]] && IS_WSL=1 ;;
 esac
 
+# Windows Terminal umí truecolor, ale do WSL proměnnou COLORTERM nepředává.
+# Potřebují ji například skiny catppuccin-<varianta> pro mc.
+[[ -n $WT_SESSION && -z $COLORTERM ]] && export COLORTERM=truecolor
+
 
 # ── 2) Homebrew a PATH ───────────────────────────────────────────────────────
 for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
