@@ -245,6 +245,7 @@ alias vim="nvim"
 alias vi="nvim"
 alias py="python3"
 alias lg='lazygit'
+alias ld='lazydocker'
 
 
 # ── 13) zoxide, lokální nastavení, prompt (pořadí je důležité) ───────────────

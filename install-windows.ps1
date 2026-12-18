@@ -35,6 +35,7 @@ $Packages = @(
     'Neovim.Neovim'
     'GNU.MidnightCommander'
     'JesseDuffield.lazygit'
+    'JesseDuffield.Lazydocker'
     'gerardog.gsudo'          # sudo pro PowerShell, v profilu alias sudo
 )
 

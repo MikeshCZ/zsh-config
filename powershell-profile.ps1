@@ -84,6 +84,7 @@ if (Get-Command eza -ErrorAction SilentlyContinue) {
 Set-Alias -Name vim -Value nvim
 Set-Alias -Name vi  -Value nvim
 Set-Alias -Name lg  -Value lazygit
+Set-Alias -Name ld  -Value lazydocker
 function psconfig { nvim $PROFILE }
 
 # gsudo: sudo <příkaz> spustí příkaz jako správce, sudo !! zopakuje poslední příkaz.
