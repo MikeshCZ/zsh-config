@@ -39,6 +39,7 @@ $Packages = @(
     'sxyazi.yazi'
     'aristocratos.btop4win'   # btop++ pro Windows, v profilu alias btop
     'charmbracelet.glow'
+    'domcyrus.RustNet'        # zachytávání paketů vyžaduje Npcap, viz níže
     'gerardog.gsudo'          # sudo pro PowerShell, v profilu alias sudo
 )
 
@@ -141,6 +142,13 @@ try {
     Add-UserPath $termscpDir
 } catch {
     Warn "Instalace termscp selhala: $($_.Exception.Message)"
+}
+
+# ── Npcap pro rustnet ────────────────────────────────────────────────────────
+# rustnet zachytává pakety přes Npcap. Npcap není ve wingetu a bezplatnou verzi nejde
+# nainstalovat bez dialogů, proto skript jen upozorní.
+if (-not (Test-Path (Join-Path $env:SystemRoot 'System32\Npcap\wpcap.dll'))) {
+    Warn 'rustnet potřebuje Npcap. Stáhněte ho z https://npcap.com/#download a nainstalujte s výchozím nastavením.'
 }
 
 # ── Execution policy (bez ní PowerShell profil nenačte) ──────────────────────

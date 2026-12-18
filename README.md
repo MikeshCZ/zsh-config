@@ -30,6 +30,10 @@ Tento repozitář obsahuje konfiguraci shellu zsh pro macOS a Arch Linux (WSL), 
 - Monitor systémových prostředků [btop++](https://github.com/aristocratos/btop) (příkaz `btop`). Na Windows se instaluje [btop4win](https://github.com/aristocratos/btop4win), profil PowerShellu pro něj nastaví alias `btop`.
 - Správce souborů pro přenos přes SFTP, SCP, FTP, S3, SMB a WebDAV [termscp](https://termscp.rs/). Na Windows ho skript stáhne z GitHubu do složky `%LOCALAPPDATA%\Programs\termscp` a přidá ji do PATH. Při dalším běhu skript termscp aktualizuje.
 - Prohlížeč Markdownu v terminálu [glow](https://github.com/charmbracelet/glow). `glow soubor.md` zobrazí soubor, `glow` bez argumentu otevře procházení souborů `.md` v aktuální složce.
+- Monitor síťových spojení po procesech [RustNet](https://github.com/domcyrus/rustnet) (příkaz `rustnet`). Zachytávání paketů vyžaduje vyšší oprávnění:
+  - macOS: spusťte `sudo rustnet`. Bez `sudo` funguje po instalaci `brew install --cask wireshark-chmodbpf`.
+  - Arch Linux: spusťte `sudo rustnet`. Bez `sudo` funguje po příkazu `sudo setcap 'cap_net_raw,cap_bpf,cap_perfmon+eip' /usr/bin/rustnet`.
+  - Windows: nainstalujte [Npcap](https://npcap.com/#download) s výchozím nastavením. Npcap není ve wingetu, skript proto jen upozorní, když chybí. Bez práv správce nemusí rustnet zobrazit všechny údaje, spusťte ho jako `sudo rustnet`.
 - Správce souborů Midnight Commander (`mc`) se skinem Catppuccin. Skin používá barvy schématu terminálu. Na Windows má skin pevné barvy.
 - Náhodný barevný obrázek při startu shellu (funkce `colorscript`).
 - Režim vi pro příkazový řádek.
