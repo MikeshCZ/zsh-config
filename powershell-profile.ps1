@@ -85,6 +85,10 @@ Set-Alias -Name vim -Value nvim
 Set-Alias -Name vi  -Value nvim
 Set-Alias -Name lg  -Value lazygit
 Set-Alias -Name ld  -Value lazydocker
+# btop4win: stejný příkaz btop jako na macOS a Linuxu
+if (-not (Get-Command btop -ErrorAction SilentlyContinue) -and (Get-Command btop4win -ErrorAction SilentlyContinue)) {
+    Set-Alias -Name btop -Value btop4win
+}
 
 # yazi: y spustí správce souborů, po ukončení (q) PowerShell přejde do poslední složky.
 # Ukončení bez změny složky: Q

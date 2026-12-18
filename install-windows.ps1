@@ -37,6 +37,7 @@ $Packages = @(
     'JesseDuffield.lazygit'
     'JesseDuffield.Lazydocker'
     'sxyazi.yazi'
+    'aristocratos.btop4win'   # btop++ pro Windows, v profilu alias btop
     'gerardog.gsudo'          # sudo pro PowerShell, v profilu alias sudo
 )
 
