@@ -247,6 +247,16 @@ alias py="python3"
 alias lg='lazygit'
 alias ld='lazydocker'
 
+# yazi: y spustí správce souborů, po ukončení (q) shell přejde do poslední složky.
+# Ukončení bez změny složky: Q
+function y() {
+  local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+  yazi "$@" --cwd-file="$tmp"
+  IFS= read -r -d '' cwd < "$tmp"
+  [[ -n $cwd && $cwd != $PWD ]] && builtin cd -- "$cwd"
+  rm -f -- "$tmp"
+}
+
 
 # ── 13) zoxide, lokální nastavení, prompt (pořadí je důležité) ───────────────
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"     # z <část názvu>, zi = interaktivně

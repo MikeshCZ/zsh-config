@@ -85,6 +85,23 @@ Set-Alias -Name vim -Value nvim
 Set-Alias -Name vi  -Value nvim
 Set-Alias -Name lg  -Value lazygit
 Set-Alias -Name ld  -Value lazydocker
+
+# yazi: y spustí správce souborů, po ukončení (q) PowerShell přejde do poslední složky.
+# Ukončení bez změny složky: Q
+function y {
+    $tmp = (New-TemporaryFile).FullName
+    yazi @args --cwd-file="$tmp"
+    $cwd = Get-Content -LiteralPath $tmp -Encoding UTF8 -Raw
+    if ($cwd -and $cwd -ne $PWD.Path) {
+        Set-Location -LiteralPath (Resolve-Path -LiteralPath $cwd).Path
+    }
+    Remove-Item -LiteralPath $tmp
+}
+# yazi na Windows rozpoznává typ souborů programem file.exe z Gitu pro Windows
+if (-not $env:YAZI_FILE_ONE) {
+    $fileExe = Join-Path $env:ProgramFiles 'Git\usr\bin\file.exe'
+    if (Test-Path $fileExe) { $env:YAZI_FILE_ONE = $fileExe }
+}
 function psconfig { nvim $PROFILE }
 
 # gsudo: sudo <příkaz> spustí příkaz jako správce, sudo !! zopakuje poslední příkaz.

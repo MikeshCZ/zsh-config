@@ -26,6 +26,7 @@ Tento repozitář obsahuje konfiguraci shellu zsh pro macOS a Arch Linux (WSL), 
 - Prompt Starship.
 - Pluginy `zsh-autosuggestions` a `zsh-syntax-highlighting`.
 - Nástroje `fzf`, `zoxide`, `eza`, `bat`, `fd`, `ripgrep`, `neovim`, `lazygit` a `lazydocker` (alias `lg` a `ld`).
+- Správce souborů [yazi](https://yazi-rs.github.io/) (funkce `y`). Po ukončení klávesou `q` shell přejde do poslední složky v yazi. Klávesa `Q` ukončí yazi bez změny složky.
 - Správce souborů Midnight Commander (`mc`) se skinem Catppuccin. Skin používá barvy schématu terminálu. Na Windows má skin pevné barvy.
 - Náhodný barevný obrázek při startu shellu (funkce `colorscript`).
 - Režim vi pro příkazový řádek.

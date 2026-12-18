@@ -40,7 +40,7 @@ fi
 # ── Balíčky ──────────────────────────────────────────────────────────────────
 PACKAGES=(
   starship fzf zoxide eza bat fd ripgrep
-  neovim midnight-commander lazygit lazydocker
+  neovim midnight-commander lazygit lazydocker yazi
 )
 
 info "Aktualizace Homebrew a instalace balíčků"
