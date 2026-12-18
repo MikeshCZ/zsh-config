@@ -33,7 +33,7 @@ Tento repozitář obsahuje konfiguraci shellu zsh pro macOS a Arch Linux (WSL), 
 - Monitor síťových spojení po procesech [RustNet](https://github.com/domcyrus/rustnet) (příkaz `rustnet`). Zachytávání paketů vyžaduje vyšší oprávnění:
   - macOS: spusťte `sudo rustnet`. Bez `sudo` funguje po instalaci `brew install --cask wireshark-chmodbpf`.
   - Arch Linux: spusťte `sudo rustnet`. Bez `sudo` funguje po příkazu `sudo setcap 'cap_net_raw,cap_bpf,cap_perfmon+eip' /usr/bin/rustnet`.
-  - Windows: nainstalujte [Npcap](https://npcap.com/#download) s výchozím nastavením. Npcap není ve wingetu, skript proto jen upozorní, když chybí. Bez práv správce nemusí rustnet zobrazit všechny údaje, spusťte ho jako `sudo rustnet`.
+  - Windows: rustnet potřebuje [Npcap](https://npcap.com/). Npcap není ve wingetu. Když chybí, skript stáhne aktuální instalátor z npcap.com a spustí ho. Potvrďte oprávnění správce a nechte výchozí volby. Bez práv správce nemusí rustnet zobrazit všechny údaje, spusťte ho jako `sudo rustnet`.
 - Správce souborů Midnight Commander (`mc`) se skinem Catppuccin. Skin používá barvy schématu terminálu. Na Windows má skin pevné barvy.
 - Náhodný barevný obrázek při startu shellu (funkce `colorscript`).
 - Režim vi pro příkazový řádek.

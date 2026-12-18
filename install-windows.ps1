@@ -145,10 +145,30 @@ try {
 }
 
 # ── Npcap pro rustnet ────────────────────────────────────────────────────────
-# rustnet zachytává pakety přes Npcap. Npcap není ve wingetu a bezplatnou verzi nejde
-# nainstalovat bez dialogů, proto skript jen upozorní.
-if (-not (Test-Path (Join-Path $env:SystemRoot 'System32\Npcap\wpcap.dll'))) {
-    Warn 'rustnet potřebuje Npcap. Stáhněte ho z https://npcap.com/#download a nainstalujte s výchozím nastavením.'
+# rustnet zachytává pakety přes Npcap. Npcap není ve wingetu a bezplatná verze neumí tichou
+# instalaci. Skript stáhne aktuální instalátor z npcap.com a spustí ho. Výchozí volby v dialogu stačí.
+$npcapDll = Join-Path $env:SystemRoot 'System32\Npcap\wpcap.dll'
+if (Test-Path $npcapDll) {
+    Info 'Npcap už je nainstalovaný'
+} else {
+    try {
+        $page = Invoke-WebRequest 'https://npcap.com/' -UseBasicParsing
+        if ($page.Content -notmatch 'dist/(npcap-[\d.]+\.exe)') { throw 'na npcap.com chybí odkaz na instalátor' }
+        $npcapName = $Matches[1]
+        $npcapExe  = Join-Path ([IO.Path]::GetTempPath()) $npcapName
+        Info "Stahuji $npcapName (potřebuje ho rustnet)"
+        Invoke-WebRequest "https://npcap.com/dist/$npcapName" -OutFile $npcapExe -UseBasicParsing
+        Info 'Spouštím instalátor Npcap: potvrďte oprávnění správce a nechte výchozí volby'
+        try {
+            Start-Process $npcapExe -Verb RunAs -Wait
+        } finally {
+            Remove-Item $npcapExe -ErrorAction SilentlyContinue
+        }
+        if (Test-Path $npcapDll) { Info 'Npcap je nainstalovaný' } else { throw 'instalátor skončil bez instalace' }
+    } catch {
+        Warn "Npcap se nenainstaloval: $($_.Exception.Message)"
+        Warn '  rustnet bez Npcap nezachytává pakety. Ručně: https://npcap.com/#download (výchozí nastavení)'
+    }
 }
 
 # ── Execution policy (bez ní PowerShell profil nenačte) ──────────────────────
