@@ -38,6 +38,7 @@ $Packages = @(
     'JesseDuffield.Lazydocker'
     'sxyazi.yazi'
     'aristocratos.btop4win'   # btop++ pro Windows, v profilu alias btop
+    'charmbracelet.glow'
     'gerardog.gsudo'          # sudo pro PowerShell, v profilu alias sudo
 )
 
@@ -61,6 +62,24 @@ function Update-SessionPath {
 foreach ($id in $Packages) { Install-WingetPackage $id }
 Update-SessionPath
 
+# Přidá složku do PATH uživatele (trvale) i do PATH tohoto běhu.
+# Zápis přímo do registru zachová typ REG_EXPAND_SZ a proměnné jako %USERPROFILE%.
+# [Environment]::SetEnvironmentVariable by PATH uložil rozbalený jako REG_SZ.
+function Add-UserPath([string]$Dir) {
+    $envKey  = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
+    $rawPath = $envKey.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+    if (($rawPath -split ';') -notcontains $Dir) {
+        $newPath = if ($rawPath) { "$($rawPath.TrimEnd(';'));$Dir" } else { $Dir }
+        $envKey.SetValue('Path', $newPath, [Microsoft.Win32.RegistryValueKind]::ExpandString)
+        # Oznámit změnu prostředí ostatním programům (nová okna uvidí nový PATH)
+        [Environment]::SetEnvironmentVariable('ZSH_CONFIG_PATH_REFRESH', '1', 'User')
+        [Environment]::SetEnvironmentVariable('ZSH_CONFIG_PATH_REFRESH', $null, 'User')
+        Info "Složka přidána do PATH uživatele – $Dir"
+    }
+    $envKey.Close()
+    if (($env:Path -split ';') -notcontains $Dir) { $env:Path += ";$Dir" }
+}
+
 # ── Midnight Commander do PATH ───────────────────────────────────────────────
 # Instalátor mcwin32 nepřidává mc.exe do PATH. Skript najde složku s mc.exe
 # a přidá ji do PATH uživatele.
@@ -81,23 +100,47 @@ if (-not (Get-Command mc -ErrorAction SilentlyContinue)) {
 
     $mcDir = $mcDirs | Where-Object { Test-Path (Join-Path $_ 'mc.exe') } | Select-Object -First 1
     if ($mcDir) {
-        # Zápis přímo do registru zachová typ REG_EXPAND_SZ a proměnné jako %USERPROFILE%.
-        # [Environment]::SetEnvironmentVariable by PATH uložil rozbalený jako REG_SZ.
-        $envKey  = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
-        $rawPath = $envKey.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
-        if (($rawPath -split ';') -notcontains $mcDir) {
-            $newPath = if ($rawPath) { "$($rawPath.TrimEnd(';'));$mcDir" } else { $mcDir }
-            $envKey.SetValue('Path', $newPath, [Microsoft.Win32.RegistryValueKind]::ExpandString)
-            # Oznámit změnu prostředí ostatním programům (nová okna uvidí nový PATH)
-            [Environment]::SetEnvironmentVariable('ZSH_CONFIG_PATH_REFRESH', '1', 'User')
-            [Environment]::SetEnvironmentVariable('ZSH_CONFIG_PATH_REFRESH', $null, 'User')
-            Info "mc: složka přidána do PATH uživatele – $mcDir"
-        }
-        $envKey.Close()
-        $env:Path += ";$mcDir"
+        Add-UserPath $mcDir
     } else {
         Warn 'mc.exe se nepodařilo najít – Midnight Commander se do PATH nepřidal'
     }
+}
+
+# ── termscp (není ve wingetu) ────────────────────────────────────────────────
+# Skript stáhne poslední vydání z GitHubu do %LOCALAPPDATA%\Programs\termscp a přidá složku do PATH.
+# Při dalším běhu termscp aktualizuje. Nainstalovanou verzi si pamatuje v souboru version.txt.
+# GitHub vyžaduje TLS 1.2, Windows PowerShell 5.1 ho nemá zapnutý ve výchozím stavu.
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+$termscpDir = Join-Path $env:LOCALAPPDATA 'Programs\termscp'
+$termscpVer = Join-Path $termscpDir 'version.txt'
+$termscpArch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') { 'aarch64' } else { 'x86_64' }
+try {
+    $release = Invoke-RestMethod 'https://api.github.com/repos/veeso/termscp/releases/latest' -UseBasicParsing
+    $asset   = $release.assets | Where-Object { $_.name -like "*-$termscpArch-pc-windows-msvc.zip" } | Select-Object -First 1
+    if (-not $asset) { throw "vydání $($release.tag_name) nemá balíček pro $termscpArch" }
+    $installedVer = if ((Test-Path $termscpVer) -and (Test-Path (Join-Path $termscpDir 'termscp.exe'))) { (Get-Content $termscpVer -Raw).Trim() }
+    if ($installedVer -eq $release.tag_name) {
+        Info "termscp $installedVer už je nainstalovaný"
+    } else {
+        Info "Instaluji termscp $($release.tag_name)"
+        $tmp = Join-Path ([IO.Path]::GetTempPath()) "termscp-$([IO.Path]::GetRandomFileName())"
+        New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+        try {
+            $zip = Join-Path $tmp $asset.name
+            Invoke-WebRequest $asset.browser_download_url -OutFile $zip -UseBasicParsing
+            Expand-Archive $zip -DestinationPath $tmp -Force
+            $exe = Get-ChildItem $tmp -Recurse -Filter 'termscp.exe' | Select-Object -First 1
+            if (-not $exe) { throw 'v archivu chybí termscp.exe' }
+            New-Item -ItemType Directory -Force -Path $termscpDir | Out-Null
+            Copy-Item $exe.FullName (Join-Path $termscpDir 'termscp.exe') -Force
+            Set-Content $termscpVer $release.tag_name
+        } finally {
+            Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+    Add-UserPath $termscpDir
+} catch {
+    Warn "Instalace termscp selhala: $($_.Exception.Message)"
 }
 
 # ── Execution policy (bez ní PowerShell profil nenačte) ──────────────────────
@@ -117,8 +160,7 @@ if (-not $policy -or $policy -in 'Restricted', 'AllSigned') {
 }
 
 # ── Moduly PowerShellu: PSReadLine 2.2+ a PSFzf ──────────────────────────────
-# PowerShell Gallery vyžaduje TLS 1.2, Windows PowerShell 5.1 ho nemá zapnutý ve výchozím stavu
-[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+# PowerShell Gallery vyžaduje TLS 1.2 – je zapnutý už v kroku termscp
 
 $nuget = Get-PackageProvider -ListAvailable -Name NuGet -ErrorAction SilentlyContinue |
          Where-Object { $_.Version -ge [version]'2.8.5.201' }
